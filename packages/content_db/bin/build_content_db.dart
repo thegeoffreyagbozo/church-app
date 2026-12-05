@@ -23,8 +23,8 @@ Future<void> main(List<String> arguments) async {
     ..addOption(
       'music-from',
       help:
-          'Folder laid out like the sheet-music bucket, for --from-json '
-          'builds.',
+          'Folder laid out like the sheet-music bucket, holding the notation '
+          'files, for --from-json builds.',
     )
     ..addOption(
       'out',
@@ -59,10 +59,10 @@ Future<void> main(List<String> arguments) async {
     final musicFrom = args.option('music-from');
     if (musicFrom != null) {
       musicFiles = DirectoryMusicFiles(musicFrom);
-    } else if (bundledMusic(snapshot).isNotEmpty) {
+    } else if (bundledNotation(snapshot).isNotEmpty) {
       stdout.writeln(
-        'No --music-from: the music of ${bundledMusic(snapshot).length} '
-        'pieces is left out.',
+        'No --music-from: the notation of ${bundledNotation(snapshot).length} '
+        'hymns is left out.',
       );
     }
   } else {
@@ -111,7 +111,7 @@ Future<void> main(List<String> arguments) async {
   } on MusicFileException catch (e) {
     _fail(69, '$e');
   } on SocketException catch (e) {
-    _fail(69, 'Could not download sheet music: ${e.message}');
+    _fail(69, 'Could not download notation: ${e.message}');
   } finally {
     bucket?.close();
   }
@@ -120,14 +120,8 @@ Future<void> main(List<String> arguments) async {
     '(${summary.verses} verses and choruses), ${summary.readings} readings '
     '(${summary.parts} parts).',
   );
-  final bytes = Directory(
-    musicDirFor(out),
-  ).listSync().whereType<File>().fold<int>(0, (sum, f) => sum + f.lengthSync());
   stdout.writeln(
-    'Music: ${summary.music} pieces, '
-    '${(bytes / 1e6).toStringAsFixed(1)} MB. '
-    'Notation: ${summary.notation} '
-    'hymn${summary.notation == 1 ? '' : 's'}.',
+    'Notation: ${summary.notation} hymn${summary.notation == 1 ? '' : 's'}.',
   );
   if (summary.skipped > 0) {
     stdout.writeln(

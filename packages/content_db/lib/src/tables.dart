@@ -73,20 +73,6 @@ class HymnSections extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-/// One piece of a hymn's printed music, bundled as `music/<id>.png` beside the
-/// database, with its size so the app lays it out before the image loads.
-@DataClassName('HymnMusicRow')
-class HymnMusic extends Table {
-  TextColumn get id => text()();
-  TextColumn get hymnId => text().references(Hymns, #id)();
-  IntColumn get position => integer()();
-  IntColumn get width => integer()();
-  IntColumn get height => integer()();
-
-  @override
-  Set<Column<Object>> get primaryKey => {id};
-}
-
 /// A hymn's notation file (compressed MusicXML), drawn by the app in the Music view
 /// (ADR 0012), with how many verses its words have.
 @DataClassName('HymnNotationRow')

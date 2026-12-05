@@ -24,15 +24,9 @@ void main() {
       addTearDown(source.close);
       final out = '${dir.path}/content.db';
       final snapshot = await source.fetch();
-      // CI imports the sample with its music map; only published hymns' music comes back.
-      expect(
-        bundledMusic(snapshot).map((r) => r['storage_path']),
-        contains('hymns/001-1.png'),
-      );
-      expect(
-        bundledMusic(snapshot).map((r) => r['storage_path']),
-        isNot(contains('hymns/002-1.png')),
-      );
+      // CI imports the sample with its notation map; only the published hymn's
+      // notation comes back.
+      expect(bundledNotation(snapshot), hasLength(1));
 
       await buildContentDatabase(
         snapshot,
