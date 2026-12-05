@@ -1,6 +1,5 @@
 import 'package:church_app/features/hymnal/presentation/hymn_page.dart';
 import 'package:church_app/features/hymnal/presentation/hymn_text_block.dart';
-import 'package:church_app/features/hymnal/presentation/music_pages.dart';
 import 'package:church_app/features/settings/domain/reading_settings.dart';
 import 'package:church_app/features/settings/presentation/settings_controller.dart';
 import 'package:content_db/content_db.dart';
@@ -73,41 +72,17 @@ void main() {
     );
   });
 
-  testWidgets('Music shows the printed music instead of the words', (
-    tester,
-  ) async {
-    await pumpApp(
-      tester,
-      db,
-      location: '/hymn/hymn-41',
-      settings: const ReadingSettings(
-        theme: ReadingTheme.paper,
-        hymnView: HymnViewMode.chorister,
-      ),
-    );
+  testWidgets(
+    'Music without notation keeps the words and says music is coming',
+    (tester) async {
+      await pumpApp(tester, db, location: '/hymn/supp-1');
+      await tester.tap(find.byTooltip('Music'));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(MusicPages), findsOneWidget);
-    expect(find.byType(HymnTextBlock), findsNothing);
-    expect(
-      find.text('Tap the music to see it full screen and zoom.'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('Music without printed music keeps the words and says so', (
-    tester,
-  ) async {
-    await pumpApp(tester, db, location: '/hymn/supp-1');
-    await tester.tap(find.byTooltip('Music'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(MusicPages), findsNothing);
-    expect(find.byType(HymnTextBlock), findsWidgets);
-    expect(
-      find.text('The choir book has no printed music for this hymn.'),
-      findsOneWidget,
-    );
-  });
+      expect(find.byType(HymnTextBlock), findsWidgets);
+      expect(find.text('Music for this hymn is coming.'), findsOneWidget);
+    },
+  );
 
   testWidgets('a pinch over the music leaves the text size alone', (
     tester,
@@ -115,7 +90,7 @@ void main() {
     await pumpApp(
       tester,
       db,
-      location: '/hymn/hymn-41',
+      location: '/hymn/hymn-1',
       settings: const ReadingSettings(
         theme: ReadingTheme.paper,
         hymnView: HymnViewMode.chorister,

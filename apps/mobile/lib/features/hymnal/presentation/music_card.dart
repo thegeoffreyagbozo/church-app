@@ -37,10 +37,10 @@ class MusicCard extends StatelessWidget {
           const SizedBox(height: 6),
           if (rows.isEmpty && hymn.alsoSungTo.isEmpty)
             Text(l10n.noMusicDetails, style: theme.text.caption),
-          if (hymn.music.isEmpty && hymn.notationVerses == 0)
+          if (hymn.notationVerses == 0)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(l10n.noPrintedMusic, style: theme.text.caption),
+              child: Text(l10n.musicComing, style: theme.text.caption),
             ),
           for (final (label, value) in rows)
             Padding(

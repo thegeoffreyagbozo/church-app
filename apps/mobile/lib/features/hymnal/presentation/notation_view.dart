@@ -2,19 +2,18 @@ import 'package:content_db/content_db.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/router/app_router.dart';
 import '../../../core/theme/hymnal_theme.dart';
 import '../../../core/widgets/page_width.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../settings/domain/reading_settings.dart';
 import '../../settings/presentation/settings_controller.dart';
 import '../data/notation_drawer.dart';
-import 'music_pages.dart';
+import '../domain/hymn_layout.dart';
+import 'hymn_text_block.dart';
 
 /// A hymn's drawn notation in the Music view: verse chips, the part picker, and the
-/// drawing in the theme's ink (ADR 0012). If drawing fails, the scanned music shows.
+/// drawing in the theme's ink (ADR 0012). If drawing fails, a note and the words show.
 class NotationView extends ConsumerStatefulWidget {
   const NotationView(this.hymn, {super.key});
 
@@ -54,9 +53,17 @@ class _NotationViewState extends ConsumerState<NotationView> {
       // Never leave an earlier drawing up: it could show another verse's words.
       _last = null;
       debugPrint('Notation of ${hymn.id} could not be drawn: $error');
-      return hymn.music.isEmpty
-          ? const SizedBox.shrink()
-          : MusicPages(hymn, onTap: () => context.push(hymnMusicPath(hymn.id)));
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Text(l10n.musicMissing, style: theme.text.caption),
+          ),
+          for (final text in withChorusAfterEachVerse(hymn.texts))
+            HymnTextBlock(text),
+        ],
+      );
     }
     final pages = _last;
     return Column(
