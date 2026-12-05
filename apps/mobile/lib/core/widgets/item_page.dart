@@ -40,8 +40,8 @@ class ItemPage extends ConsumerStatefulWidget {
   final List<Widget> actions;
   final List<Widget> children;
 
-  /// Whether a pinch changes the text size. Off over printed music, where people
-  /// pinch to zoom and the full-screen view does that.
+  /// Whether a pinch changes the text size. Off over drawn notation, which has its
+  /// own size.
   final bool resizable;
 
   @override

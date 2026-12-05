@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_app/features/hymnal/presentation/hymn_text_block.dart';
 import 'package:church_app/features/settings/domain/reading_settings.dart';
 import 'package:content_db/content_db.dart';
 import 'package:flutter/material.dart';
@@ -123,7 +124,7 @@ void main() {
     expect(find.byType(SvgPicture), findsOneWidget);
   });
 
-  testWidgets('if drawing fails, the scanned music shows instead', (
+  testWidgets('if drawing fails, a note and the words show instead', (
     tester,
   ) async {
     useTallScreen(tester);
@@ -138,12 +139,11 @@ void main() {
     );
 
     expect(find.byType(SvgPicture), findsNothing);
-    expect(find.byType(Image), findsWidgets); // hymn 41's scanned pieces
+    expect(find.text('This music could not be shown.'), findsOneWidget);
+    expect(find.byType(HymnTextBlock), findsWidgets);
   });
 
-  testWidgets('a hymn without notation keeps its scanned music', (
-    tester,
-  ) async {
+  testWidgets('a hymn without notation is never drawn', (tester) async {
     useTallScreen(tester);
     final drawer = FakeNotationDrawer();
     await pumpApp(
@@ -164,10 +164,7 @@ void main() {
     useTallScreen(tester);
     await pumpApp(tester, db, location: '/hymn/hymn-1', settings: _music);
 
-    expect(
-      find.text('The choir book has no printed music for this hymn.'),
-      findsNothing,
-    );
+    expect(find.text('Music for this hymn is coming.'), findsNothing);
   });
 
   testWidgets(
@@ -191,7 +188,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(SvgPicture), findsNothing);
-      expect(find.byType(Image), findsWidgets); // the scanned music instead
+      expect(find.text('This music could not be shown.'), findsOneWidget);
     },
   );
 
