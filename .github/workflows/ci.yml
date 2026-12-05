@@ -99,7 +99,7 @@ jobs:
         run: |
           flutter pub get
           (cd packages/content_import && dart run content_import \
-            test/fixtures/sample_book.txt --music test/fixtures/sample_music.tsv \
+            test/fixtures/sample_book.txt --notation test/fixtures/sample_notation.tsv \
             --out /tmp/sample_book.sql --year 2026)
           db=postgresql://postgres:postgres@127.0.0.1:54322/postgres
           # The second import must update the same rows, not duplicate them.

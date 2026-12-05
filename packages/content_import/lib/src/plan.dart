@@ -1,6 +1,5 @@
 import 'ids.dart';
 import 'model.dart';
-import 'music.dart';
 import 'notation.dart';
 import 'public_domain.dart';
 
@@ -76,8 +75,7 @@ String firstLineOf(String lyrics) {
 ///
 /// Row ids derive from natural keys (section and number, or kind and title), so importing
 /// a corrected batch again updates the same rows. Protected or unconfirmed content is left
-/// unpublished unless [publishAll]; drafts are never published. [music] adds sheet-music
-/// rows; then every hymn also cleans up pieces it no longer has. [notation] adds one
+/// unpublished unless [publishAll]; drafts are never published. [notation] adds one
 /// `musicxml` row per hymn with a notation file; then every hymn also cleans up
 /// notation it no longer has.
 ImportPlan planImport(
@@ -86,7 +84,6 @@ ImportPlan planImport(
   bool publishAll = false,
   String defaultSection = 'Hymns',
   String language = 'en',
-  List<MusicPiece>? music,
   List<NotationEntry>? notation,
 }) {
   final rows = <Row>[];
@@ -208,37 +205,6 @@ ImportPlan planImport(
       );
     }
     cleanups.add(Cleanup('hymn_sections', 'hymn_id', id, h.sections.length));
-    if (music != null) {
-      final hymnKey = '${h.section}/${h.number ?? h.title!.toLowerCase()}';
-      final pieces = [
-        for (final m in music)
-          if (m.hymnKey == hymnKey) m,
-      ]..sort((a, b) => a.part.compareTo(b.part));
-      for (final m in pieces) {
-        rows.add(
-          Row('hymn_assets', {
-            'id': stableId('$key/music/${m.part}'),
-            'hymn_id': id,
-            'kind': 'sheet_music_image',
-            'storage_bucket': 'sheet-music',
-            'storage_path': m.path,
-            'page': m.page,
-            'mime': 'image/png',
-            'sort_order': m.part - 1,
-          }),
-        );
-      }
-      cleanups.add(
-        Cleanup(
-          'hymn_assets',
-          'hymn_id',
-          id,
-          pieces.length,
-          orderColumn: 'sort_order',
-          kind: 'sheet_music_image',
-        ),
-      );
-    }
     if (notation != null) {
       final hymnKey = '${h.section}/${h.number ?? h.title!.toLowerCase()}';
       final entry = notation.where((n) => n.hymnKey == hymnKey).firstOrNull;

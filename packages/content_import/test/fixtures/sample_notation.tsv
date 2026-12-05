@@ -1,0 +1,4 @@
+# A notation map for sample_book.txt. CI imports it with the book. The files are tiny
+# stand-ins (two staves, two voices each, one verse), not real music.
+Hymns	1	rock-of-ages.mxl
+Hymns	2	protected.mxl

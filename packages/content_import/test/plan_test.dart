@@ -231,36 +231,6 @@ Ref: I Timothy 1:17
     });
   });
 
-  test(
-    'music pieces become sheet-music rows of their hymn, cleaned up per hymn',
-    () {
-      final p = planImport(
-        parseSources([const Source('t.txt', hymn267)]),
-        currentYear: 2026,
-        music: const [
-          MusicPiece('Hymns', '267', 1, 'hymns/267-1.png', 271, 1),
-          MusicPiece('Hymns', '267', 2, 'hymns/267-2.png', 272, 2),
-        ],
-      );
-      final first = row(p, 'hymn_assets', hymn267Music1Id);
-      expect(first['hymn_id'], hymn267Id);
-      expect(first['kind'], 'sheet_music_image');
-      expect(first['storage_bucket'], 'sheet-music');
-      expect(first['storage_path'], 'hymns/267-1.png');
-      expect(first['page'], 271);
-      expect(first['mime'], 'image/png');
-      expect(first['sort_order'], 0);
-      expect(row(p, 'hymn_assets', hymn267Music2Id)['sort_order'], 1);
-      final cleanup = p.cleanups.singleWhere((c) => c.table == 'hymn_assets');
-      expect(
-        (cleanup.parentId, cleanup.keep, cleanup.orderColumn),
-        (hymn267Id, 2, 'sort_order'),
-      );
-      // Only sheet music: other files of the hymn, such as audio, stay.
-      expect(cleanup.kind, 'sheet_music_image');
-    },
-  );
-
   test('each hymn and reading soft-deletes the children it no longer has', () {
     final p = plan(
       '$hymn267\nCOVENANT\nTitle: The Church Covenant\n\nWe covenant together.\n',
@@ -303,7 +273,7 @@ Ref: I Timothy 1:17
       expect(plan.uploads.single.path, '$hymnId/notation.mxl');
     });
 
-    test('re-importing cleans up only notation, never the scanned music', () {
+    test('re-importing cleans up only notation rows', () {
       final plan = planImport(book(), currentYear: 2026, notation: const []);
       final cleanup =
           plan.cleanups.singleWhere((c) => c.table == 'hymn_assets');
