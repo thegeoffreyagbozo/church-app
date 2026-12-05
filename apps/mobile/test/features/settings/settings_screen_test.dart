@@ -62,6 +62,33 @@ void main() {
     expect(find.byType(LicensePage), findsOneWidget);
   });
 
+  testWidgets(
+    'About the hymns says what the hymns are for and whom to write to',
+    (tester) async {
+      useTallScreen(tester);
+      final platform = await pumpApp(tester, db, location: '/settings');
+
+      await tester.tap(find.text('About the hymns'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('This app is made by Grace Chapel for the worship'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('carries no advertising'), findsOneWidget);
+      expect(
+        find.textContaining('appear only with permission'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('hello@example.church'));
+      await tester.pumpAndSettle();
+      final uri = platform.launcher.opened.single;
+      expect(uri.scheme, 'mailto');
+      expect(uri.path, 'hello@example.church');
+    },
+  );
+
   testWidgets('the text size slider goes down to half size in 10% steps', (
     tester,
   ) async {

@@ -8,6 +8,7 @@ import '../../features/hymnal/presentation/music_viewer_screen.dart';
 import '../../features/hymnal/presentation/section_list_screen.dart';
 import '../../features/readings/presentation/reading_page.dart';
 import '../../features/readings/presentation/readings_screen.dart';
+import '../../features/settings/presentation/about_hymns_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../widgets/home_shell.dart';
 
@@ -15,6 +16,7 @@ String sectionPath(String id) => '/section/$id';
 String hymnPath(String id) => '/hymn/$id';
 String hymnMusicPath(String id) => '/hymn/$id/music';
 String readingPath(String id) => '/reading/$id';
+const aboutHymnsPath = '/settings/about-hymns';
 
 /// Where the app starts; tests override it to open a page directly.
 final initialLocationProvider = Provider<String>((ref) => '/');
@@ -59,6 +61,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/settings',
                 builder: (_, _) => const SettingsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'about-hymns',
+                    builder: (_, _) => const AboutHymnsScreen(),
+                  ),
+                ],
               ),
             ],
           ),
