@@ -110,5 +110,12 @@
   "settingsAbout": "About",
   "appVersion": "App version",
   "contentBuilt": "Hymn book updated",
-  "licences": "Licences"
+  "licences": "Licences",
+  "aboutHymns": "About the hymns",
+  "aboutHymnsPurpose": "This app is made by {church} for the worship of God, so our members can sing His praise in church and at home. It is free, carries no advertising and is not sold.",
+  "@aboutHymnsPurpose": {"placeholders": {"church": {"type": "String"}}},
+  "ourChurch": "our church",
+  "aboutHymnsCredits": "Every hymn shows its writers, translators and composers as printed in our hymn book, with thanks for their work. Copyright in each hymn stays with its owners.",
+  "aboutHymnsUse": "The hymns are here to be sung in church and at home. We respect copyright: hymns still under copyright appear only with permission, and the rest are in the public domain.",
+  "aboutHymnsContact": "If you hold the rights to a hymn here and have a concern, write to us and we will correct or remove it promptly."
 }

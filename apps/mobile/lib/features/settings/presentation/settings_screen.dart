@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/database/content_providers.dart';
 import '../../../core/platform/platform_services.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/hymnal_theme.dart';
 import '../../../core/widgets/page_width.dart';
 import '../../../l10n/app_localizations.dart';
@@ -90,6 +92,11 @@ class SettingsScreen extends ConsumerWidget {
               built == null ? '' : DateFormat.yMMMd().format(built.toLocal()),
               style: theme.text.caption,
             ),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.aboutHymns, style: theme.text.body),
+            onTap: () => context.push(aboutHymnsPath),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
