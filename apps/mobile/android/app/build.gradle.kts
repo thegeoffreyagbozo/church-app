@@ -55,6 +55,21 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Flutter keeps its own code to `--target-platform`, but lets plugins' native code
+        // (the notation engine) build for every phone type it knows. Hold plugins to the
+        // same list, so an ARM release carries no x86_64 copy that would only add size.
+        (findProperty("target-platform") as String?)?.let { platforms ->
+            val abis = mapOf(
+                "android-arm" to "armeabi-v7a",
+                "android-arm64" to "arm64-v8a",
+                "android-x64" to "x86_64",
+            )
+            ndk {
+                abiFilters.clear()
+                abiFilters.addAll(platforms.split(",").mapNotNull { abis[it] })
+            }
+        }
     }
 
     // The church's launcher icons override the template's in every build type.

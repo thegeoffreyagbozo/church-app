@@ -74,7 +74,7 @@ got=$("$tools/apksigner" verify --print-certs "$apk" |
 badging=$("$tools/aapt2" dump badging "$apk")
 grep -q "versionCode='$build'" <<<"$badging" || fail "versionCode is not $build"
 grep -q "versionName='$version'" <<<"$badging" || fail "versionName is not $version"
-grep -q "native-code: 'arm64-v8a' 'armeabi-v7a'" <<<"$badging" ||
+grep -qx "native-code: 'arm64-v8a' 'armeabi-v7a'" <<<"$badging" ||
   fail "the APK must hold arm64-v8a and armeabi-v7a only"
 grep -q "uses-permission: name='android.permission.INTERNET'" <<<"$badging" ||
   fail "no internet permission: the update notice can't work"
