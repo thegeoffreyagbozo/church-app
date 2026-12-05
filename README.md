@@ -15,7 +15,7 @@ a cooperative focus mode, notes, and a Bible.
 | Mobile app (iOS+Android) | Flutter · Riverpod · go_router · **drift** (offline SQLite + FTS5) |
 | Backend | Supabase (Postgres + Auth + Storage + Edge Functions), RLS everywhere |
 | Admin panel | React + TypeScript (Vite, react-admin) → Cloudflare Pages |
-| Media | YouTube/Vimeo (video) · Cloudflare R2 (audio/files, zero egress) · Supabase Storage (images, sheet-music PDFs) |
+| Media | YouTube/Vimeo (video) · Cloudflare R2 (audio/files, zero egress) · Supabase Storage (images, notation files) |
 | Payments (later) | Paystack — Ghana mobile money + cards, GHS |
 | Push (later) | Firebase Cloud Messaging + local notifications |
 
