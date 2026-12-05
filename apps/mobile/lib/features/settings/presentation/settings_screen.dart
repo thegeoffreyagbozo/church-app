@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/config/church_config.dart';
 import '../../../core/database/content_providers.dart';
 import '../../../core/platform/platform_services.dart';
 import '../../../core/router/app_router.dart';
@@ -85,6 +86,14 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(l10n.appVersion, style: theme.text.body),
             trailing: Text(version ?? '', style: theme.text.caption),
           ),
+          if (ref.watch(churchConfigProvider).updateUrl case final url?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                l10n.updateCheckNote(url.host),
+                style: theme.text.caption,
+              ),
+            ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.contentBuilt, style: theme.text.body),

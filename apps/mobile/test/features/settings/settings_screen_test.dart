@@ -1,9 +1,11 @@
+import 'package:church_app/features/updates/domain/app_release.dart';
 import 'package:church_app/features/settings/presentation/settings_screen.dart';
 import 'package:content_db/content_db.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/test_app.dart';
+import '../../helpers/update_fakes.dart';
 
 void main() {
   late ContentDatabase db;
@@ -88,6 +90,32 @@ void main() {
       expect(uri.path, 'hello@example.church');
     },
   );
+
+  testWidgets('About says what the update check sends, when it is on', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await pumpApp(
+      tester,
+      db,
+      location: '/settings',
+      // The site offers the installed build, so only the note shows.
+      overrides: updates(
+        AppRelease(
+          version: '1.0.0',
+          build: 2,
+          apkUrl: Uri.parse('https://get.example.org/a.apk'),
+        ),
+      ),
+    );
+    expect(
+      find.text(
+        'When online, the app checks get.example.org for a newer version. '
+        'It sends nothing about you.',
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('the text size slider goes down to half size in 10% steps', (
     tester,
