@@ -69,6 +69,28 @@ on the first build (several minutes per phone type).
    church's name, not "Android Debug". Raise the build number in `pubspec.yaml` (`+2`, `+3`)
    for each update.
 
+## Release a church's Android app
+
+For a church that gives its app out by QR code instead of a store (ADR 0007; Google Play later).
+Once per church:
+
+1. In Cloudflare, create an R2 bucket and connect a subdomain of a domain you manage to it
+   (R2 > bucket > Settings > Custom Domains), e.g. `get.example.org`.
+2. Run `npx wrangler@4 login`.
+3. Copy `churches/example/release.json` to `churches/<slug>/release.json` and fill it in. Set
+   `UPDATE_URL` in `churches/<slug>/church.json` to `<baseUrl>/version.json`.
+
+Each release: raise `version` in `pubspec.yaml` (the build number after `+` must go up), then
+from the repo root run `apps/mobile/tool/release_android.sh <slug>` (add `--dry-run` to build and
+check without uploading). It builds one APK for 32- and 64-bit phones, checks the church key,
+version and contents, uploads `<apkName>-<version>-<build>.apk`, `version.json` and
+`<apkName>.apk`, reads them back, and writes the QR code for `<baseUrl>/<apkName>.apk` to
+`churches/<slug>/release/`. Phones already on the app see "A new version of the app is ready".
+
+When the app reaches Google Play: in Play App Signing, upload this same key as the app signing
+key (so Play updates the sideloaded copies in place), then set `storeUrl` in `release.json` and
+release once more.
+
 ## Test it
 
 - `flutter test`: unit, widget, accessibility and golden screenshot tests (CI runs the same).
