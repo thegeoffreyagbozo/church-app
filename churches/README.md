@@ -7,6 +7,10 @@ the build machine, with a private backup.
   `--dart-define-from-file`.
 - `prod.json`: that church's backend (added with per-church builds, piece 3).
 - `branding/`: the church's logo and icons, under the fixed names below.
+- `release.json`: where `apps/mobile/tool/release_android.sh` publishes the Android app (R2
+  bucket, download address, file name, content settings, Google Play link once there).
+- `release/`: written by each release: the APKs, `version.json` and the QR code for the
+  download link. Local only.
 - `android/`: made on the build machine. `res/` holds the launcher icons and the launch
   screen (the church's colour, its logo and its wordmark), written by
   `dart run tool/church_branding.dart ../../churches/<slug>` from `apps/mobile`; run it
@@ -21,6 +25,7 @@ the build machine, with a private backup.
 | `APP_ID` | Package ID: the church's domain reversed (Android now, iOS from piece 3) |
 | `BRAND_PRIMARY` | Numbers, buttons and the reading band, as `#RRGGBB` |
 | `BRAND_ACCENT` | Kickers and verse numbers, as `#RRGGBB` |
+| `UPDATE_URL` | Optional: the download site's `version.json` (https), for the update notice |
 
 The church's name and the line under it on Home (its motto, say) are church content, not
 settings: they come from the `church` row of its Supabase project (`name`, `tagline`).

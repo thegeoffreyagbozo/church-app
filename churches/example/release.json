@@ -1,0 +1,8 @@
+{
+  "_comment": "Where apps/mobile/tool/release_android.sh publishes the church's Android app (apps/mobile/README.md, Release). Copy to churches/<slug>/release.json.",
+  "bucket": "examplechurch-app",
+  "baseUrl": "https://get.example.org",
+  "apkName": "examplechurch",
+  "contentConfig": "config/dev.json",
+  "storeUrl": null
+}
