@@ -33,6 +33,17 @@ void main() {
     );
   });
 
+  test('has no table for printed music (ADR 0013)', () async {
+    final tables = await db
+        .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
+        .get();
+    expect(
+      tables.map((r) => r.read<String>('name')),
+      isNot(contains('hymn_music')),
+    );
+    expect(ContentDatabase.version, 6);
+  });
+
   test('stamps the schema version', () async {
     final row = await db.customSelect('PRAGMA user_version').getSingle();
 

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import 'database.dart';
-import 'png.dart';
 
 /// One row as the Supabase API returns it: column name to JSON value.
 typedef ApiRow = Map<String, Object?>;
@@ -65,7 +64,7 @@ class ContentSnapshot {
   final List<ApiRow> parts;
   final List<ApiRow> church;
 
-  /// Sheet music and other files of the hymns (`hymn_assets`).
+  /// The hymns' files (`hymn_assets`); only `musicxml` notation is bundled (ADR 0013).
   final List<ApiRow> music;
 
   Map<String, Object?> toJson() => {
@@ -89,7 +88,6 @@ class ImportSummary {
     required this.verses,
     required this.readings,
     required this.parts,
-    required this.music,
     required this.notation,
     required this.skipped,
   });
@@ -99,9 +97,6 @@ class ImportSummary {
   final int verses;
   final int readings;
   final int parts;
-
-  /// Pieces of sheet music bundled with the book.
-  final int music;
 
   /// Hymns with drawn notation.
   final int notation;
@@ -115,12 +110,10 @@ class ImportSummary {
 Future<ImportSummary> importSnapshot(
   ContentDatabase db,
   ContentSnapshot snapshot, {
-  Map<String, ImageSize> musicSizes = const {},
   Map<String, BundledNotation> notation = const {},
 }) {
   return db.transaction(() async {
     await db.delete(db.hymnNotation).go();
-    await db.delete(db.hymnMusic).go();
     await db.delete(db.hymnSections).go();
     await db.delete(db.hymns).go();
     await db.delete(db.hymnCategories).go();
@@ -201,17 +194,6 @@ Future<ImportSummary> importSnapshot(
             lyrics: r['lyrics'] as String? ?? '',
           ),
       ]);
-      b.insertAll(db.hymnMusic, [
-        for (final r in bundledMusic(snapshot))
-          if (musicSizes[r['id']] case final size?)
-            HymnMusicCompanion.insert(
-              id: r['id']! as String,
-              hymnId: r['hymn_id']! as String,
-              position: _int(r['sort_order']) ?? 0,
-              width: size.width,
-              height: size.height,
-            ),
-      ]);
       b.insertAll(db.hymnNotation, [
         for (final r in bundledNotation(snapshot))
           if (notation[r['hymn_id']] case final n?)
@@ -269,9 +251,6 @@ Future<ImportSummary> importSnapshot(
       verses: sections.length,
       readings: snapshot.readings.length,
       parts: parts.length,
-      music: bundledMusic(
-        snapshot,
-      ).where((r) => musicSizes.containsKey(r['id'])).length,
       notation: bundledNotation(
         snapshot,
       ).where((r) => notation.containsKey(r['hymn_id'])).length,
@@ -287,20 +266,6 @@ Future<ImportSummary> importSnapshot(
 }
 
 Set<Object?> _ids(List<ApiRow> rows) => {for (final r in rows) r['id']};
-
-/// The sheet-music pieces to bundle: images whose hymn is in the book (its row came
-/// back and its section is published).
-List<ApiRow> bundledMusic(ContentSnapshot snapshot) {
-  final hymnalIds = _ids(snapshot.hymnals);
-  final hymnIds = {
-    for (final r in snapshot.hymns)
-      if (hymnalIds.contains(r['hymnal_id'])) r['id'],
-  };
-  return [
-    for (final r in snapshot.music)
-      if (r['kind'] == 'sheet_music_image' && hymnIds.contains(r['hymn_id'])) r,
-  ];
-}
 
 /// A hymn's notation file, as the content build fetched it, and its number of verses.
 class BundledNotation {
