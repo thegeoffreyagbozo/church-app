@@ -94,7 +94,7 @@ void main() {
           'h1',
           1,
           orderColumn: 'sort_order',
-          kind: 'sheet_music_image',
+          kind: 'musicxml',
         ),
       ]),
     );
@@ -102,7 +102,7 @@ void main() {
       sql,
       contains(
         "where hymn_id = 'h1' and sort_order >= 1 "
-        "and kind = 'sheet_music_image' and deleted_at is null;",
+        "and kind = 'musicxml' and deleted_at is null;",
       ),
     );
   });

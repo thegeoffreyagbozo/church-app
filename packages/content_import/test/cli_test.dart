@@ -69,6 +69,13 @@ How firm a foundation, ye saints of the Lord.
     expect(result.stderr, contains('Usage:'));
   });
 
+  test('--music is no longer an option (ADR 0013)', () async {
+    final result = await importer(['--music', 'map.tsv', 'batch.txt']);
+
+    expect(result.exitCode, 64);
+    expect(result.stderr, contains('music'));
+  });
+
   test('checks notation files and says what to upload', () async {
     final batch = File('${dir.path}/batch.txt')..writeAsStringSync('''
 SECTION Hymns
