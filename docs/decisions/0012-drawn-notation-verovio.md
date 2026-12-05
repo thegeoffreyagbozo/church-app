@@ -15,7 +15,7 @@ have to be pinch-zoomed, they show every verse at once and can't pick out one vo
   words on the soprano. The importer checks the layout and the words against the batch text,
   and writes a `hymn_assets` row of kind `musicxml` (migration 0006) at
   `<hymn id>/notation.mxl`. The content build stores the file in `hymn_notation` (schema 5).
-- **Music view:** notation first, then the scanned images, then the details card alone. Verse
+- **Music view:** notation, or else the details card and the words (ADR 0013). Verse
   chips and an All, S, A, T, B part picker; the part is remembered. Every verse starts drawing
   when a hymn opens, and a part change re-fades a kept drawing instead of running Verovio again.
 - **Trial:** a handful of hymns first, the Doxology the first of them.
