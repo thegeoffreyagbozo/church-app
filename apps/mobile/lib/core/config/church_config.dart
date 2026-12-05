@@ -9,9 +9,10 @@ class ChurchConfig {
   const ChurchConfig({
     this.primary = defaultPrimary,
     this.accent = defaultAccent,
+    this.updateUrl,
   });
 
-  /// Reads `BRAND_PRIMARY` and `BRAND_ACCENT`.
+  /// Reads `BRAND_PRIMARY`, `BRAND_ACCENT` and `UPDATE_URL`.
   factory ChurchConfig.fromEnvironment() => ChurchConfig(
     primary:
         parseHexColor(const String.fromEnvironment('BRAND_PRIMARY')) ??
@@ -19,6 +20,7 @@ class ChurchConfig {
     accent:
         parseHexColor(const String.fromEnvironment('BRAND_ACCENT')) ??
         defaultAccent,
+    updateUrl: parseUpdateUrl(const String.fromEnvironment('UPDATE_URL')),
   );
 
   /// Neutral ink blue and oxblood, used until a church sets its own colours.
@@ -30,6 +32,10 @@ class ChurchConfig {
 
   /// Kickers and verse numbers.
   final Color accent;
+
+  /// The download site's `version.json`, read by sideloaded Android copies to offer
+  /// newer builds; null turns the check off.
+  final Uri? updateUrl;
 }
 
 /// Parses "#RRGGBB" or "RRGGBB"; null for anything else.
@@ -37,6 +43,14 @@ Color? parseHexColor(String value) {
   final hex = value.trim().replaceFirst('#', '');
   if (!RegExp(r'^[0-9a-fA-F]{6}$').hasMatch(hex)) return null;
   return Color(0xFF000000 | int.parse(hex, radix: 16));
+}
+
+/// An https link, or null (which turns the update check off).
+Uri? parseUpdateUrl(String value) {
+  final uri = Uri.tryParse(value.trim());
+  return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty
+      ? uri
+      : null;
 }
 
 final churchConfigProvider = Provider<ChurchConfig>(
