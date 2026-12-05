@@ -41,6 +41,30 @@ final appVersionProvider = FutureProvider<String>((ref) async {
   return '${info.version} (${info.buildNumber})';
 });
 
+/// This copy of the app: its build number and how it was installed.
+class InstallInfo {
+  const InstallInfo({
+    required this.build,
+    required this.fromPlay,
+    required this.android,
+  });
+
+  final int build;
+
+  /// Installed by Google Play, which updates it itself.
+  final bool fromPlay;
+  final bool android;
+}
+
+final installInfoProvider = FutureProvider<InstallInfo>((ref) async {
+  final info = await PackageInfo.fromPlatform();
+  return InstallInfo(
+    build: int.tryParse(info.buildNumber) ?? 0,
+    fromPlay: info.installerStore == 'com.android.vending',
+    android: Platform.isAndroid,
+  );
+});
+
 /// Whether to draw glass as solid surfaces: Android phones that report low memory or
 /// have 3 GB of RAM or less (spec section 2).
 final solidSurfacesProvider = FutureProvider<bool>((ref) async {

@@ -3,5 +3,6 @@
   "APP_NAME": "Example Church",
   "APP_ID": "com.example.churchapp",
   "BRAND_PRIMARY": "#24426B",
-  "BRAND_ACCENT": "#8E2C3A"
+  "BRAND_ACCENT": "#8E2C3A",
+  "UPDATE_URL": ""
 }
