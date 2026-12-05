@@ -8,6 +8,7 @@ import 'core/theme/palette.dart';
 import 'features/hymnal/data/notation_drawer.dart';
 import 'features/settings/domain/reading_settings.dart';
 import 'features/settings/presentation/settings_controller.dart';
+import 'features/updates/data/update_providers.dart';
 import 'l10n/app_localizations.dart';
 
 /// The app once the hymn book is open: themes from the church's colours and the
@@ -20,13 +21,33 @@ class HymnalApp extends ConsumerStatefulWidget {
 }
 
 class _HymnalAppState extends ConsumerState<HymnalApp> {
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
-    // Start Verovio in the background, so the first hymn with notation draws sooner.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => ref.read(notationDrawerProvider).warmUp(),
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Start Verovio in the background, so the first hymn with notation draws sooner.
+      ref.read(notationDrawerProvider).warmUp();
+      _checkForUpdateSoon();
+    });
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.read(updateNoticeProvider.notifier).check(),
     );
+  }
+
+  /// The first update check waits a moment, so it never slows the first screens.
+  /// Without an UPDATE_URL nothing is scheduled.
+  Future<void> _checkForUpdateSoon() async {
+    if (ref.read(churchConfigProvider).updateUrl == null) return;
+    await Future<void>.delayed(ref.read(updateCheckDelayProvider));
+    if (mounted) await ref.read(updateNoticeProvider.notifier).check();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   @override

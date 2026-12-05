@@ -55,7 +55,11 @@ on the first build (several minutes per phone type).
    storeFile=upload-keystore.jks
    ```
 
-4. Build one install file for any Android phone:
+4. For a church that publishes its own download instead of a store, set `UPDATE_URL` in
+   `church.json` to the site's `version.json` (e.g. `https://get.example.org/version.json`):
+   copies of the app not installed from Google Play then offer newer builds on Home. Leave it
+   empty to turn the check off.
+5. Build one install file for any Android phone:
 
    ```bash
    flutter build apk --release --dart-define-from-file=../../churches/<slug>/church.json

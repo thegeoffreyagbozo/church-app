@@ -19,6 +19,7 @@ import '../../search/data/search_providers.dart';
 import '../../search/presentation/search_field.dart';
 import '../../search/presentation/search_results_view.dart';
 import '../../settings/presentation/settings_controller.dart';
+import '../../updates/presentation/update_banner.dart';
 
 /// The Hymns tab (spec section 3.1): church name, search, sections, recently opened.
 /// While searching, results replace the lists.
@@ -97,6 +98,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(height: 18),
                   _SectionRows(onOpen: (id) => context.go(sectionPath(id))),
                   const SizedBox(height: 26),
+                  const UpdateBanner(),
                   _RecentList(onOpen: _open, onFindHymn: _focus.requestFocus),
                 ],
               ],

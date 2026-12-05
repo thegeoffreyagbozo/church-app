@@ -116,5 +116,12 @@
   "ourChurch": "our church",
   "aboutHymnsCredits": "Every hymn shows its writers, translators and composers as printed in our hymn book, with thanks for their work. Copyright in each hymn stays with its owners.",
   "aboutHymnsUse": "The hymns are here to be sung in church and at home. We respect copyright: hymns still under copyright appear only with permission, and the rest are in the public domain.",
-  "aboutHymnsContact": "If you hold the rights to a hymn here and have a concern, write to us and we will correct or remove it promptly."
+  "aboutHymnsContact": "If you hold the rights to a hymn here and have a concern, write to us and we will correct or remove it promptly.",
+  "updateReady": "A new version of the app is ready.",
+  "updateDownload": "Download",
+  "updateOnPlay": "The app is now on Google Play. Get it there for automatic updates.",
+  "updateGetOnPlay": "Get it on Google Play",
+  "notNow": "Not now",
+  "updateCheckNote": "When online, the app checks {host} for a newer version. It sends nothing about you.",
+  "@updateCheckNote": {"placeholders": {"host": {"type": "String"}}}
 }

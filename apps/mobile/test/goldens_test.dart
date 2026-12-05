@@ -1,10 +1,12 @@
 import 'package:church_app/features/settings/domain/reading_settings.dart';
+import 'package:church_app/features/updates/domain/app_release.dart';
 import 'package:content_db/content_db.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared/shared.dart';
 
 import 'helpers/test_app.dart';
+import 'helpers/update_fakes.dart';
 
 /// Screenshots of the main screens at 1x and 2x text, in the bundled fonts (spec
 /// section 9). Regenerate with:
@@ -50,6 +52,26 @@ void main() {
         });
       }
     }
+  }
+
+  for (final theme in [ReadingTheme.paper, ReadingTheme.night]) {
+    final name = 'home_update_${theme.name}_1x';
+    testWidgets(name, (tester) async {
+      phone(tester);
+      await pumpApp(
+        tester,
+        db,
+        settings: ReadingSettings(theme: theme),
+        overrides: updates(
+          AppRelease(
+            version: '1.0.1',
+            build: 3,
+            apkUrl: Uri.parse('https://get.example.org/a.apk'),
+          ),
+        ),
+      );
+      await snap(name);
+    });
   }
 
   for (final theme in [ReadingTheme.paper, ReadingTheme.night]) {
