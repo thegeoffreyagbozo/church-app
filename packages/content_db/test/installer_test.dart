@@ -167,6 +167,51 @@ void main() {
     },
   );
 
+  test(
+    'replaces a copy that still has printed music, keeping settings and recents',
+    () async {
+      final book = await bundle(october);
+      await installer.ensureInstalled(
+        bundledBuiltAt: october,
+        loadBundle: () async => book,
+      );
+      await withPhoneDb((db) async {
+        await UserData(db).saveSetting('theme', 'night');
+        await UserData(db).markOpened(ItemType.hymn, 'hymn-41');
+      });
+      // The phone's copy as schema 5 built it: a hymn_music table with a piece.
+      sqlite3.open(phonePath)
+        ..execute(
+          'CREATE TABLE hymn_music (id TEXT PRIMARY KEY, hymn_id TEXT, '
+          'position INTEGER, width INTEGER, height INTEGER)',
+        )
+        ..execute("INSERT INTO hymn_music VALUES ('m1', 'hymn-41', 0, 1, 1)")
+        ..execute('PRAGMA user_version = 5')
+        ..close();
+
+      final outcome = await installer.ensureInstalled(
+        bundledBuiltAt: october,
+        loadBundle: () async => book,
+      );
+
+      expect(outcome, InstallOutcome.updated);
+      final tables = sqlite3.open(phonePath);
+      addTearDown(tables.close);
+      expect(
+        tables.select(
+          "SELECT name FROM sqlite_master WHERE name = 'hymn_music'",
+        ),
+        isEmpty,
+      );
+      await withPhoneDb((db) async {
+        expect(await UserData(db).settings(), {'theme': 'night'});
+        expect((await ContentCatalog(db).recentlyOpened()).map((r) => r.id), [
+          'hymn-41',
+        ]);
+      });
+    },
+  );
+
   test('replaces a damaged file', () async {
     File(phonePath).writeAsStringSync('this is not a database' * 100);
     final bytes = await bundle(october);
