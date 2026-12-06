@@ -116,7 +116,10 @@ void main() {
     test('a protected hymn is listed, but its words and music are not shown',
         () {
       final h = row(
-          plan(hymn267Words('Fanny J. Crosby, 1920-1990')), 'hymns', hymn267Id);
+        plan(hymn267Words('Fanny J. Crosby, 1920-1990')),
+        'hymns',
+        hymn267Id,
+      );
       expect(h['published'], isTrue);
       expect(h['words_shown'], isFalse);
       expect(h['is_public_domain'], isFalse);
@@ -167,7 +170,9 @@ All hail the power of Jesus' name!
       expect(h['words_shown'], isTrue);
       expect(h['music_shown'], isTrue);
       final modernTune = oldTune.replaceFirst(
-          'Oliver Holden, 1765-1844', 'John W. Peterson, 1921-');
+        'Oliver Holden, 1765-1844',
+        'John W. Peterson, 1921-',
+      );
       final m = hymnNumbered(plan(modernTune), 42);
       expect(m['words_shown'], isFalse);
       expect(m['music_shown'], isFalse);
@@ -175,8 +180,9 @@ All hail the power of Jesus' name!
 
     test('a public domain label frees words and music', () {
       final labelled = hymn267.replaceFirst(
-          'Title: All Things Work Out for Good',
-          'Title: All Things Work Out for Good\nCopyright: public domain');
+        'Title: All Things Work Out for Good',
+        'Title: All Things Work Out for Good\nCopyright: public domain',
+      );
       final h = row(plan(labelled), 'hymns', hymn267Id);
       expect(h['words_shown'], isTrue);
       expect(h['music_shown'], isTrue);
@@ -184,9 +190,10 @@ All hail the power of Jesus' name!
 
     test('publishAll shows protected words and music', () {
       final h = row(
-          plan(hymn267Words('Fanny J. Crosby, 1920-1990'), publishAll: true),
-          'hymns',
-          hymn267Id);
+        plan(hymn267Words('Fanny J. Crosby, 1920-1990'), publishAll: true),
+        'hymns',
+        hymn267Id,
+      );
       expect(h['words_shown'], isTrue);
       expect(h['music_shown'], isTrue);
       expect(h['is_public_domain'], isFalse);

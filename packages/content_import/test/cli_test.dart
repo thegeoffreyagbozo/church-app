@@ -16,13 +16,13 @@ void main() {
   );
   tearDown(() async => dir.delete(recursive: true));
 
-  test(
-      'writes the SQL and lists what stays unpublished until copyright is confirmed',
+  test('writes the SQL and lists the hymns shown without their words',
       () async {
     final input = File('${dir.path}/batch.txt')..writeAsStringSync('''
 SECTION Hymns
 HYMN 267
 Title: All Things Work Out for Good
+Words: A. Living Writer, 1950-
 Music: John W. Peterson, 1921-
 
 1
@@ -43,7 +43,7 @@ How firm a foundation, ye saints of the Lord.
     expect(
       result.stderr,
       contains(
-        'Unpublished until copyright is confirmed: Hymns 267 "All Things Work Out for Good"',
+        'Listed without words (copyright): Hymns 267 "All Things Work Out for Good"',
       ),
     );
     expect(result.stderr, isNot(contains('268')));
@@ -114,6 +114,11 @@ All people
     expect(result.stderr, contains('Notation for 1 hymn'));
     expect(result.stderr, contains('${dir.path}/008.mxl'));
     expect(result.stderr, contains('ss:///sheet-music/'));
+    // Hymn 8 prints no credits, so its music is not shown until they are confirmed.
+    expect(
+      result.stderr,
+      contains('Music not shown (copyright): Hymns 8 "All People"'),
+    );
   });
 
   test('a notation file that breaks the layout writes nothing', () async {
