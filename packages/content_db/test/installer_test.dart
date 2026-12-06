@@ -212,6 +212,34 @@ void main() {
     },
   );
 
+  test('replaces a schema 6 copy, keeping settings and recents', () async {
+    final book = await bundle(october);
+    await installer.ensureInstalled(
+      bundledBuiltAt: october,
+      loadBundle: () async => book,
+    );
+    await withPhoneDb((db) async {
+      await UserData(db).saveSetting('theme', 'night');
+      await UserData(db).markOpened(ItemType.hymn, 'hymn-41');
+    });
+    sqlite3.open(phonePath)
+      ..execute('PRAGMA user_version = 6')
+      ..close();
+
+    final outcome = await installer.ensureInstalled(
+      bundledBuiltAt: october,
+      loadBundle: () async => book,
+    );
+
+    expect(outcome, InstallOutcome.updated);
+    await withPhoneDb((db) async {
+      expect(await UserData(db).settings(), {'theme': 'night'});
+      expect((await ContentCatalog(db).recentlyOpened()).map((r) => r.id), [
+        'hymn-41',
+      ]);
+    });
+  });
+
   test('replaces a damaged file', () async {
     File(phonePath).writeAsStringSync('this is not a database' * 100);
     final bytes = await bundle(october);

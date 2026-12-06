@@ -32,3 +32,41 @@ ContentSnapshot sampleWithNotation(String hymnId) {
   });
   return ContentSnapshot.parse(jsonEncode(json));
 }
+
+/// The sample plus hymn 99, listed without its words (still under copyright). With
+/// [leakedVerse], the snapshot wrongly carries a verse for it.
+ContentSnapshot sampleWithProtectedHymn({bool leakedVerse = false}) {
+  final json =
+      jsonDecode(File('test/fixtures/sample_content.json').readAsStringSync())
+          as Map<String, Object?>;
+  (json['hymns']! as List<Object?>).add({
+    'id': 'hymn-99',
+    'hymnal_id': 'section-hymns',
+    'category_id': null,
+    'number': 99,
+    'title': 'A Protected Hymn',
+    'first_line': 'These words are still under copyright',
+    'author': 'A. Living Writer, 1950-',
+    'composer': null,
+    'tune_name': null,
+    'meter': null,
+    'music_key': null,
+    'scripture_ref': null,
+    'chorister_notes': null,
+    'is_public_domain': false,
+    'words_shown': false,
+    'music_shown': false,
+    'sort_order': 99,
+  });
+  if (leakedVerse) {
+    (json['hymn_sections']! as List<Object?>).add({
+      'id': 'hymn-99-v1',
+      'hymn_id': 'hymn-99',
+      'section_type': 'verse',
+      'section_number': 1,
+      'position': 0,
+      'lyrics': 'Unshareable words',
+    });
+  }
+  return ContentSnapshot.parse(jsonEncode(json));
+}
