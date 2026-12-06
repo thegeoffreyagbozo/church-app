@@ -2,18 +2,21 @@ import 'package:content_db/content_db.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/labels.dart';
+import '../../../core/labels.dart' show hymnName;
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/hymnal_theme.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// "Hymn 41 · Title", or the title alone when the hymn has no section or number.
+/// 'Hymn 41, "Title"', or '"Title"' when the hymn has no section or number.
 String protectedHymnName(
   AppLocalizations l10n,
   Section? section,
   int? number,
   String title,
-) => itemLabel(section == null ? null : hymnName(l10n, section, number), title);
+) {
+  final name = section == null ? null : hymnName(l10n, section, number);
+  return name == null ? '"$title"' : '$name, "$title"';
+}
 
 /// Opens hymn [id], or, when its words are under copyright, says to sing it from the
 /// printed book. Nothing is added to Recently opened then.
@@ -64,7 +67,11 @@ class ProtectedSubtitle extends StatelessWidget {
         if (firstLine != null)
           Text(firstLine!, maxLines: 1, overflow: TextOverflow.ellipsis),
         const SizedBox(height: 4),
-        Text(l10n.inYourHymnBook.toUpperCase(), style: theme.text.listLabel),
+        // Upright, like every other label, though the first line above is italic.
+        Text(
+          l10n.inYourHymnBook.toUpperCase(),
+          style: theme.text.listLabel.copyWith(fontStyle: FontStyle.normal),
+        ),
       ],
     );
   }
