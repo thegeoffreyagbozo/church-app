@@ -25,6 +25,7 @@ class SearchHit {
     this.snippet,
     this.sectionType,
     this.sectionNumber,
+    this.wordsShown = true,
   });
 
   final ItemType type;
@@ -41,6 +42,9 @@ class SearchHit {
 
   /// A hymn's first line, or the start of a reading.
   final String? preview;
+
+  /// For a hymn: false when it is listed without its words. Always true for readings.
+  final bool wordsShown;
 
   /// The matched text, with each matched word between [markStart] and [markEnd]; for a
   /// scripture match, the reference that matched.

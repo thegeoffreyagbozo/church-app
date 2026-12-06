@@ -117,7 +117,7 @@ class SearchEngine {
   Future<SearchHit?> _hymnNumbered(Section section, int number) async {
     final row = await _db
         .customSelect(
-          'SELECT id, title, first_line FROM hymns '
+          'SELECT id, title, first_line, words_shown FROM hymns '
           'WHERE hymnal_id = ? AND number = ?',
           variables: [Variable(section.id), Variable(number)],
           readsFrom: {_db.hymns},
@@ -132,6 +132,7 @@ class SearchEngine {
       section: section,
       match: MatchKind.number,
       preview: row.read<String?>('first_line'),
+      wordsShown: row.read<bool>('words_shown'),
     );
   }
 
@@ -252,6 +253,7 @@ class SearchEngine {
       match: MatchKind.scripture,
       preview: row.firstLine,
       snippet: reference,
+      wordsShown: row.wordsShown,
     );
   }
 
@@ -273,6 +275,7 @@ best AS (SELECT * FROM m WHERE rn = 1 ORDER BY field, rank LIMIT ?2)
 SELECT best.item_type, best.item_id, best.field, best.label,
        snippet(search_index, 0, char(2), char(3), '…', 24) AS snip,
        h.number AS hymn_number, h.title AS hymn_title, h.first_line, h.hymnal_id,
+       h.words_shown,
        r.number AS reading_number, r.title AS reading_title, r.kind,
        (SELECT p.body FROM reading_parts p WHERE p.reading_id = r.id
         ORDER BY p.position LIMIT 1) AS first_part
@@ -299,6 +302,7 @@ ORDER BY best.field, best.rank, best.item_id
             section: sections[r.read<String>('hymnal_id')],
             match: _fields[r.read<int>('field')]!,
             preview: r.read<String?>('first_line'),
+            wordsShown: r.read<bool?>('words_shown') ?? true,
             snippet: r.read<String>('snip'),
             sectionType: _sectionType(r.read<String?>('label')),
             sectionNumber: _sectionNumber(r.read<String?>('label')),

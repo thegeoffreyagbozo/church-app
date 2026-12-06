@@ -58,7 +58,8 @@ class ContentCatalog {
   Future<List<HymnListItem>> hymnsIn(String sectionId) async {
     final rows = await _db
         .customSelect(
-          'SELECT h.id, h.number, h.title, h.first_line, c.id AS category_id, '
+          'SELECT h.id, h.number, h.title, h.first_line, h.words_shown, '
+          'c.id AS category_id, '
           'c.name AS category, c.part, c.section_id '
           'FROM hymns h LEFT JOIN hymn_categories c ON c.id = h.category_id '
           'WHERE h.hymnal_id = ? '
@@ -80,6 +81,7 @@ class ContentCatalog {
       number: r.read<int?>('number'),
       title: r.read<String>('title'),
       firstLine: r.read<String?>('first_line'),
+      wordsShown: r.read<bool>('words_shown'),
       topic: grouped ? null : category,
       group: grouped && category != null
           ? HymnGroup(
@@ -144,6 +146,8 @@ class ContentCatalog {
           : null,
       notationVerses: notation?.verses ?? 0,
       isPublicDomain: row.isPublicDomain,
+      wordsShown: row.wordsShown,
+      musicShown: row.musicShown,
       texts: [
         for (final t in texts)
           HymnText(
@@ -154,14 +158,27 @@ class ContentCatalog {
       ],
       alsoSungTo: [
         for (final tune in parseAlsoSungTo(row.choristerNotes))
-          AlsoSungTo(
-            tune: tune.tune,
-            number: tune.number,
-            hymnId: tune.number == null || home == null
-                ? null
-                : await hymnIdByNumber(home.id, tune.number!),
-          ),
+          await _alsoSungTo(tune, home),
       ],
+    );
+  }
+
+  /// An "also sung to" tune, linked to its hymn in [home] when the book gives the number.
+  Future<AlsoSungTo> _alsoSungTo(
+    ({String tune, int? number}) tune,
+    Section? home,
+  ) async {
+    final linked = tune.number == null || home == null
+        ? null
+        : await (_db.select(_db.hymns)
+                ..where((h) => h.hymnalId.equals(home.id))
+                ..where((h) => h.number.equals(tune.number!)))
+              .getSingleOrNull();
+    return AlsoSungTo(
+      tune: tune.tune,
+      number: tune.number,
+      hymnId: linked?.id,
+      wordsShown: linked?.wordsShown ?? true,
     );
   }
 

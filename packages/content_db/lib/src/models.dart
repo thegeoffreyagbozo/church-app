@@ -66,12 +66,16 @@ class HymnListItem {
     this.firstLine,
     this.topic,
     this.group,
+    this.wordsShown = true,
   });
 
   final String id;
   final int? number;
   final String title;
   final String? firstLine;
+
+  /// False for a hymn listed without its words (still under copyright).
+  final bool wordsShown;
 
   /// A topic shared by the whole book, such as Communion (not a contents heading).
   final String? topic;
@@ -94,7 +98,12 @@ class HymnText {
 
 /// Another tune the book says a hymn can be sung to, such as "Adeste Fideles (100)".
 class AlsoSungTo {
-  const AlsoSungTo({required this.tune, this.number, this.hymnId});
+  const AlsoSungTo({
+    required this.tune,
+    this.number,
+    this.hymnId,
+    this.wordsShown = true,
+  });
 
   final String tune;
 
@@ -103,6 +112,9 @@ class AlsoSungTo {
 
   /// That hymn's id, or null when it isn't in the app.
   final String? hymnId;
+
+  /// False when that hymn's words are under copyright.
+  final bool wordsShown;
 }
 
 class HymnDetail {
@@ -122,6 +134,8 @@ class HymnDetail {
     this.topic,
     this.group,
     this.notationVerses = 0,
+    this.wordsShown = true,
+    this.musicShown = true,
   });
 
   final String id;
@@ -149,6 +163,13 @@ class HymnDetail {
 
   /// Whether the words may be shared (copyright expired or waived).
   final bool isPublicDomain;
+
+  /// Whether the verses may be shown; false while the words are under copyright, and
+  /// then [texts] is empty.
+  final bool wordsShown;
+
+  /// Whether drawn notation may be shown; false while the music is under copyright.
+  final bool musicShown;
 
   /// Verses and choruses in book order, each printed once.
   final List<HymnText> texts;

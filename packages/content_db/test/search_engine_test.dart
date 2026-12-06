@@ -1,3 +1,4 @@
+import 'package:drift/native.dart';
 import 'package:content_db/content_db.dart';
 import 'package:shared/shared.dart';
 import 'package:test/test.dart';
@@ -189,6 +190,35 @@ void main() {
 
     test('blank input finds nothing', () async {
       expect((await engine.search('  ')).hits, isEmpty);
+    });
+  });
+
+  group('protected hymns', () {
+    late ContentDatabase pdb;
+    late SearchEngine pengine;
+    setUp(() async {
+      pdb = ContentDatabase(NativeDatabase.memory());
+      await importSnapshot(pdb, sampleWithProtectedHymn());
+      await rebuildSearchIndex(pdb);
+      pengine = SearchEngine(pdb, ContentCatalog(pdb));
+    });
+    tearDown(() => pdb.close());
+
+    test('are found by number, marked without words', () async {
+      final r = await pengine.search('99');
+      expect(r.hits.first.id, 'hymn-99');
+      expect(r.hits.first.wordsShown, isFalse);
+      expect(r.missing, isNull);
+    });
+
+    test('are found by first line, marked without words', () async {
+      final r = await pengine.search('still under copyright');
+      expect(r.hits.singleWhere((h) => h.id == 'hymn-99').wordsShown, isFalse);
+    });
+
+    test('a free hymn hit says its words are shown', () async {
+      final r = await pengine.search('41');
+      expect(r.hits.single.wordsShown, isTrue);
     });
   });
 }
