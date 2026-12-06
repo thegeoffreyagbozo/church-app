@@ -34,8 +34,12 @@ ContentSnapshot sampleWithNotation(String hymnId) {
 }
 
 /// The sample plus hymn 99, listed without its words (still under copyright). With
-/// [leakedVerse], the snapshot wrongly carries a verse for it.
-ContentSnapshot sampleWithProtectedHymn({bool leakedVerse = false}) {
+/// [leakedVerse] or [leakedNotation], the snapshot wrongly carries a verse or notation
+/// for it.
+ContentSnapshot sampleWithProtectedHymn({
+  bool leakedVerse = false,
+  bool leakedNotation = false,
+}) {
   final json =
       jsonDecode(File('test/fixtures/sample_content.json').readAsStringSync())
           as Map<String, Object?>;
@@ -66,6 +70,16 @@ ContentSnapshot sampleWithProtectedHymn({bool leakedVerse = false}) {
       'section_number': 1,
       'position': 0,
       'lyrics': 'Unshareable words',
+    });
+  }
+  if (leakedNotation) {
+    (json['hymn_assets']! as List<Object?>).add({
+      'id': 'notation-hymn-99',
+      'hymn_id': 'hymn-99',
+      'kind': 'musicxml',
+      'storage_bucket': 'sheet-music',
+      'storage_path': 'hymn-99/notation.mxl',
+      'sort_order': 0,
     });
   }
   return ContentSnapshot.parse(jsonEncode(json));
