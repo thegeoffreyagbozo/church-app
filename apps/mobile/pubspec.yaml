@@ -2,7 +2,7 @@ name: church_app
 description: The congregation app. Piece 1 is the hymn book and readings, fully offline
   (see docs/decisions/0009-reading-experience.md).
 publish_to: none
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.12.0
