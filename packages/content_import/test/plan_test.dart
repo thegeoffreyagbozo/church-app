@@ -332,11 +332,12 @@ Ref: I Timothy 1:17
   });
 
   group('notation', () {
-    Book book() => parseSources(
+    Book book({String credits = 'Words: Isaac Watts, 1674-1748\n'}) =>
+        parseSources(
           [
-            const Source(
+            Source(
               'b.txt',
-              'SECTION Hymns\nHYMN 8\nTitle: All People\n\n1\nAll people\n',
+              'SECTION Hymns\nHYMN 8\nTitle: All People\n$credits\n1\nAll people\n',
             ),
           ],
           defaultSection: 'Hymns',
@@ -356,6 +357,29 @@ Ref: I Timothy 1:17
       expect(plan.uploads.single.file, '/n/008.mxl');
       expect(plan.uploads.single.path, '$hymnId/notation.mxl');
     });
+
+    // A notation file carries the verses as lyrics, so protected words keep it out of the
+    // public bucket as surely as protected music does.
+    for (final (what, credits) in [
+      (
+        'its words are protected',
+        'Words: A. Living Writer, 1950-\nMusic: Lowell Mason, 1792-1872\n',
+      ),
+      (
+        'music',
+        'Words: Isaac Watts, 1674-1748\nMusic: John W. Peterson, 1921-\n'
+      ),
+    ]) {
+      test('notation is not uploaded when $what', () {
+        final plan = planImport(
+          book(credits: credits),
+          currentYear: 2026,
+          notation: [const NotationEntry('Hymns', '8', '/n/008.mxl', 1)],
+        );
+        expect(plan.rowsOf('hymn_assets'), hasLength(1));
+        expect(plan.uploads, isEmpty);
+      });
+    }
 
     test('re-importing cleans up only notation rows', () {
       final plan = planImport(book(), currentYear: 2026, notation: const []);

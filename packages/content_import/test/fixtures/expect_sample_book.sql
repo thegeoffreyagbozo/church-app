@@ -62,3 +62,14 @@ begin
     'anonymous users see only the public-domain hymn''s notation';
 end $$;
 reset role;
+
+-- Notation carries the verses: protected words alone hide it, even when the music is free.
+update public.hymns set words_shown = false where title = 'Rock of Ages';
+set role anon;
+do $$
+begin
+  assert (select count(*) from public.hymn_assets where kind = 'musicxml') = 0,
+    'anonymous users must not see notation of a hymn whose words are protected';
+end $$;
+reset role;
+update public.hymns set words_shown = true where title = 'Rock of Ages';
