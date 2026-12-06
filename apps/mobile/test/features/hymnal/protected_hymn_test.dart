@@ -17,10 +17,7 @@ void main() {
     (tester) async {
       await pumpApp(tester, db, location: '/section/section-hymns');
       await tester.scrollUntilVisible(find.text('A Protected Hymn'), 200);
-      expect(
-        find.text('Words held by a living writer'),
-        findsOneWidget,
-      );
+      expect(find.text('Words held by a living writer'), findsOneWidget);
       expect(find.text('IN YOUR HYMN BOOK'), findsOneWidget);
 
       await tester.tap(find.text('A Protected Hymn'));
@@ -29,7 +26,7 @@ void main() {
       expect(find.text('Protected by copyright'), findsOneWidget);
       expect(
         find.text(
-          'Hymn 99 · A Protected Hymn. Its words can\'t be shown in the app. '
+          'Hymn 99, "A Protected Hymn". Its words can\'t be shown in the app. '
           'Please sing it from your hymn book.',
         ),
         findsOneWidget,
