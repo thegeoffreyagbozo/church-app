@@ -16,7 +16,7 @@ void main() {
   final key = Platform.environment['SUPABASE_KEY'];
 
   test(
-    'builds only the published content',
+    'builds only the published content, without protected words',
     () async {
       final dir = Directory.systemTemp.createTempSync('content_db_supabase');
       addTearDown(() => dir.deleteSync(recursive: true));
@@ -24,7 +24,7 @@ void main() {
       addTearDown(source.close);
       final out = '${dir.path}/content.db';
       final snapshot = await source.fetch();
-      // CI imports the sample with its notation map; only the published hymn's
+      // CI imports the sample with its notation map; only the public-domain hymn's
       // notation comes back.
       expect(bundledNotation(snapshot), hasLength(1));
 
@@ -37,9 +37,14 @@ void main() {
 
       final db = ContentDatabase(NativeDatabase(File(out)));
       addTearDown(db.close);
-      final titles = (await db.select(db.hymns).get()).map((h) => h.title);
-      expect(titles, contains('Rock of Ages'));
-      expect(titles, isNot(contains('A Protected Hymn')));
+      final hymns = await db.select(db.hymns).get();
+      expect(hymns.map((h) => h.title), contains('Rock of Ages'));
+      // A protected hymn is listed by number and title; its words stay in Supabase.
+      final protected = hymns.singleWhere((h) => h.title == 'A Protected Hymn');
+      final protectedWords = await (db.select(
+        db.hymnSections,
+      )..where((s) => s.hymnId.equals(protected.id))).get();
+      expect(protectedWords, isEmpty);
       final readings = (await db.select(db.readings).get()).map((r) => r.title);
       expect(readings, isNot(contains('Unfinished Reading')));
       final hits = await db
