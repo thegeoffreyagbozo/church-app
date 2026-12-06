@@ -23,8 +23,11 @@ begin
     'a notation map row becomes a musicxml row of its hymn';
   assert (select count(*) from public.hymn_assets where kind = 'musicxml' and deleted_at is null) = 2,
     'both hymns in the notation map get a row';
-  assert not (select published from public.hymns where title = 'A Protected Hymn'),
-    'a protected hymn stays unpublished';
+  assert (select published and not words_shown and not music_shown
+          from public.hymns where title = 'A Protected Hymn'),
+    'a protected hymn is listed, without its words or music';
+  assert (select words_shown and music_shown from public.hymns where title = 'Rock of Ages'),
+    'a public-domain hymn shows words and music';
   assert not (select published from public.readings where title = 'Unfinished Reading'),
     'a draft stays unpublished';
   assert (select count(*) from public.reading_parts p join public.readings r on r.id = p.reading_id
@@ -42,14 +45,20 @@ end $$;
 set role anon;
 do $$
 begin
-  assert (select count(*) from public.hymns where title = 'A Protected Hymn') = 0,
-    'anonymous users must not see an unpublished hymn';
+  assert (select count(*) from public.hymns where title = 'A Protected Hymn') = 1,
+    'anonymous users see a protected hymn''s number and title';
+  assert (select count(*) from public.hymn_sections s join public.hymns h on h.id = s.hymn_id
+          where h.title = 'A Protected Hymn') = 0,
+    'anonymous users must not see a protected hymn''s words';
+  assert (select count(*) from public.hymn_sections s join public.hymns h on h.id = s.hymn_id
+          where h.title = 'Rock of Ages') = 2,
+    'anonymous users see a public-domain hymn''s words';
   assert (select count(*) from public.hymns where title = 'Rock of Ages') = 1,
     'anonymous users see a published hymn';
   assert (select count(*) from public.readings where title = 'Unfinished Reading') = 0,
     'anonymous users must not see a draft reading';
-  -- By kind, not through hymns: that join alone would hide the unpublished hymn's row.
+  -- By kind, not through hymns, so a leak through any hymn would count.
   assert (select count(*) from public.hymn_assets where kind = 'musicxml') = 1,
-    'anonymous users see only the published hymn''s notation';
+    'anonymous users see only the public-domain hymn''s notation';
 end $$;
 reset role;
