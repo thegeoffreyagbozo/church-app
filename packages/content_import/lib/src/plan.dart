@@ -74,8 +74,11 @@ String firstLineOf(String lyrics) {
 /// Turns a parsed [book] into the rows to write.
 ///
 /// Row ids derive from natural keys (section and number, or kind and title), so importing
-/// a corrected batch again updates the same rows. Protected or unconfirmed content is left
-/// unpublished unless [publishAll]; drafts are never published. [notation] adds one
+/// a corrected batch again updates the same rows. Every hymn but a draft is listed; words
+/// still under copyright are withheld (`words_shown` false) unless [publishAll], and so is
+/// music (`music_shown`). Words are judged by the words and translator credits, music by
+/// the music and arranger credits. Unconfirmed readings are left unpublished unless
+/// [publishAll]; drafts are never published. [notation] adds one
 /// `musicxml` row per hymn with a notation file; then every hymn also cleans up
 /// notation it no longer has.
 ImportPlan planImport(
@@ -151,11 +154,17 @@ ImportPlan planImport(
     final key =
         'hymn/$language/${h.section}/${h.number ?? h.title!.toLowerCase()}';
     final id = stableId(key);
-    final credits = [h.words, h.music, h.arranged, h.translated]
-        .whereType<String>()
-        .toList();
-    final free = isPublicDomain(
-      credits,
+    final wordsCredits = [h.words, h.translated].whereType<String>().toList();
+    final musicCredits = [h.music, h.arranged].whereType<String>().toList();
+    // The book sometimes prints only a composer: nothing then tells the words apart, so
+    // they are judged by every credit, as they were before words and music were split.
+    final wordsFree = isPublicDomain(
+      wordsCredits.isEmpty ? musicCredits : wordsCredits,
+      currentYear: currentYear,
+      copyright: h.copyright,
+    );
+    final musicFree = isPublicDomain(
+      musicCredits.isEmpty ? wordsCredits : musicCredits,
       currentYear: currentYear,
       copyright: h.copyright,
     );
@@ -181,7 +190,7 @@ ImportPlan planImport(
         'scripture_ref': h.scripture,
         'language': language,
         'copyright': h.copyright,
-        'is_public_domain': free,
+        'is_public_domain': wordsFree,
         'chorister_notes':
             h.alsoSungTo == null ? null : 'Also sung to: ${h.alsoSungTo}',
         'sort_order': positionInSection.update(
@@ -189,7 +198,9 @@ ImportPlan planImport(
           (p) => p + 1,
           ifAbsent: () => 0,
         ),
-        'published': !h.draft && (free || publishAll),
+        'published': !h.draft,
+        'words_shown': wordsFree || publishAll,
+        'music_shown': musicFree || publishAll,
       }),
     );
     for (final (i, s) in h.sections.indexed) {
