@@ -91,6 +91,31 @@ void main() {
     });
   }
 
+  for (final theme in [ReadingTheme.paper, ReadingTheme.night]) {
+    for (final dialog in [false, true]) {
+      final name = dialog
+          ? 'protected_dialog_${theme.name}_1x'
+          : 'section_protected_${theme.name}_1x';
+      testWidgets(name, (tester) async {
+        phone(tester);
+        final protectedDb = await sampleDatabase(protectedHymn: true);
+        addTearDown(protectedDb.close);
+        await pumpApp(
+          tester,
+          protectedDb,
+          location: '/section/section-hymns',
+          settings: ReadingSettings(theme: theme),
+        );
+        await tester.scrollUntilVisible(find.text('A Protected Hymn'), 200);
+        if (dialog) {
+          await tester.tap(find.text('A Protected Hymn'));
+          await tester.pumpAndSettle();
+        }
+        await snap(name);
+      });
+    }
+  }
+
   for (final (theme, size) in [
     (ReadingTheme.paper, 1.0),
     (ReadingTheme.paper, 2.0),
