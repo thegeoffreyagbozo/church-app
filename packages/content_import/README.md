@@ -19,9 +19,10 @@ supabase db query --linked -f ~/Documents/<church>/import.sql
 - Running it again after a correction updates the same rows, because ids come from the section
   and number (or the kind and title). Renaming an unnumbered piece creates a new row instead.
 - Every hymn but a `Status: draft` one is listed. Its words are shown only when the words
-  and translator credits are public domain (life + 70 years, as in Ghana) or a
-  `Copyright: public domain` label says so; otherwise the app lists its number, title and
-  first line and sends members to the printed book. Drawn music follows the music and
+  and translator credits are public domain (life + 70 years, as in Ghana; a source of the
+  18th century or earlier counts as free) or a `Copyright: public domain` label says so;
+  otherwise the app lists its number, title and first line and sends members to the
+  printed book. Drawn music follows the music and
   arranger credits the same way. A hymn with no words credit is judged by all its credits.
   The summary lists the hymns shown without words. Readings are published unless a
   `Copyright` label protects them. `--publish-all` overrides all this for development

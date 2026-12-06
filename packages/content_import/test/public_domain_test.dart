@@ -50,4 +50,40 @@ void main() {
       isFalse,
     );
   });
+
+  test('ancient life spans with fewer than four digits count', () {
+    expect(pd(['Theodulf of Orleans, 760-821']), isTrue);
+    expect(pd(['Clement of Alexandria, c. 170-c. 220']), isTrue);
+  });
+
+  test('a century up to the 18th is public domain', () {
+    expect(pd(['Latin hymn, 12th century']), isTrue);
+    expect(pd(['John of Damascus, early 8th century']), isTrue);
+    expect(pd(['Irish Hymn, c. 8th C']), isTrue);
+    expect(pd(['French carol, 18th century?']), isTrue);
+    expect(
+      pd(['Attr. to William Kethe, late 16th century, alt. (from Psalm 100)']),
+      isTrue,
+    );
+  });
+
+  test('a 19th or 20th century credit cannot be confirmed', () {
+    expect(pd(['S. J. Henderson, 19th century']), isFalse);
+    expect(pd(['Paul White, 20th century']), isFalse);
+  });
+
+  test('a recent year beside an old century keeps it protected', () {
+    expect(pd(['Latin hymn, 9th century; alt. 1982']), isFalse);
+  });
+
+  test('verse numbers are not mistaken for a life span', () {
+    expect(pd(['A. Living Writer (verses 2-5)']), isFalse);
+    expect(
+      pd([
+        'W. G. Ovens, 1870-1945 (verse 1); Gladys Westcott Roberts, 1888- '
+            '(verses 2-5)',
+      ]),
+      isFalse,
+    );
+  });
 }
