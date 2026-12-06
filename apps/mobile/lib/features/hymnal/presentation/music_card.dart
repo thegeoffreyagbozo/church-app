@@ -1,10 +1,9 @@
 import 'package:content_db/content_db.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/router/app_router.dart';
 import '../../../core/theme/hymnal_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import 'protected_hymn.dart';
 
 /// The Music view's card: only what the book prints (spec section 3.3).
 class MusicCard extends StatelessWidget {
@@ -67,7 +66,10 @@ class MusicCard extends StatelessWidget {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: [for (final tune in hymn.alsoSungTo) _TuneChip(tune)],
+              children: [
+                for (final tune in hymn.alsoSungTo)
+                  _TuneChip(tune, section: hymn.section),
+              ],
             ),
           ],
         ],
@@ -77,9 +79,12 @@ class MusicCard extends StatelessWidget {
 }
 
 class _TuneChip extends StatelessWidget {
-  const _TuneChip(this.tune);
+  const _TuneChip(this.tune, {required this.section});
 
   final AlsoSungTo tune;
+
+  /// The section the hymn is in, to name a linked hymn.
+  final Section section;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +96,14 @@ class _TuneChip extends StatelessWidget {
     ].join(' · ');
     final hymnId = tune.hymnId;
     return ActionChip(
-      onPressed: hymnId == null ? null : () => context.push(hymnPath(hymnId)),
+      onPressed: hymnId == null
+          ? null
+          : () => openHymn(
+              context,
+              id: hymnId,
+              wordsShown: tune.wordsShown,
+              name: protectedHymnName(l10n, section, tune.number, tune.tune),
+            ),
       backgroundColor: theme.palette.tint,
       side: BorderSide.none,
       shape: const StadiumBorder(),

@@ -7,6 +7,7 @@ import '../../../core/theme/hymnal_theme.dart';
 import '../../../core/widgets/highlighted_text.dart';
 import '../../../core/widgets/item_row.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../hymnal/presentation/protected_hymn.dart';
 import '../data/search_providers.dart';
 
 /// Results in place of Home's lists while searching (spec section 4).
@@ -89,30 +90,32 @@ class _HitRow extends StatelessWidget {
             highlight: highlight,
           )
         : Text(hit.title);
-    final Widget? subtitle = switch (hit.match) {
-      MatchKind.firstLine ||
-      MatchKind.text ||
-      MatchKind.credits when snippet != null => HighlightedText(
-        snippet,
-        maxLines: 2,
-        style: theme.text.listSubtitle,
-        highlight: highlight,
-        prefix: hit.sectionType == null
-            ? null
-            : TextSpan(
-                text:
-                    '${sectionLabel(l10n, hit.sectionType!, hit.sectionNumber).toUpperCase()}  ',
-                style: theme.text.label,
-              ),
-      ),
-      MatchKind.scripture when snippet != null => Text(snippet),
-      _ when hit.preview != null => Text(
-        hit.preview!,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      _ => null,
-    };
+    final Widget? subtitle = !hit.wordsShown
+        ? ProtectedSubtitle(firstLine: hit.preview)
+        : switch (hit.match) {
+            MatchKind.firstLine ||
+            MatchKind.text ||
+            MatchKind.credits when snippet != null => HighlightedText(
+              snippet,
+              maxLines: 2,
+              style: theme.text.listSubtitle,
+              highlight: highlight,
+              prefix: hit.sectionType == null
+                  ? null
+                  : TextSpan(
+                      text:
+                          '${sectionLabel(l10n, hit.sectionType!, hit.sectionNumber).toUpperCase()}  ',
+                      style: theme.text.label,
+                    ),
+            ),
+            MatchKind.scripture when snippet != null => Text(snippet),
+            _ when hit.preview != null => Text(
+              hit.preview!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            _ => null,
+          };
     return ItemRow(
       number: hit.number,
       kicker: _kicker(l10n, hit),
@@ -160,7 +163,13 @@ class _TopHit extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(hit.title, style: theme.text.listTitle),
                     const SizedBox(height: 2),
-                    Text(l10n.pressGo, style: theme.text.caption),
+                    if (hit.wordsShown)
+                      Text(l10n.pressGo, style: theme.text.caption)
+                    else
+                      Text(
+                        l10n.inYourHymnBook.toUpperCase(),
+                        style: theme.text.listLabel,
+                      ),
                   ],
                 ),
               ),

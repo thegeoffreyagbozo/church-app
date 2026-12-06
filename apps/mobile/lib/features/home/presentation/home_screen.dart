@@ -14,6 +14,7 @@ import '../../../core/widgets/item_row.dart';
 import '../../../core/widgets/keyboard_visibility.dart';
 import '../../../core/widgets/page_width.dart';
 import '../../hymnal/data/hymnal_providers.dart';
+import '../../hymnal/presentation/protected_hymn.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../search/data/search_providers.dart';
 import '../../search/presentation/search_field.dart';
@@ -55,8 +56,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     context.push(path);
   }
 
-  void _openHit(SearchHit hit) =>
-      _open(hit.type == ItemType.hymn ? hymnPath(hit.id) : readingPath(hit.id));
+  /// Opens [hit], or, for a hymn under copyright, says to sing it from the printed book
+  /// and keeps the search.
+  void _openHit(SearchHit hit) {
+    if (hit.type == ItemType.hymn && !hit.wordsShown) {
+      showProtectedHymnDialog(
+        context,
+        protectedHymnName(
+          AppLocalizations.of(context),
+          hit.section,
+          hit.number,
+          hit.title,
+        ),
+      );
+      return;
+    }
+    _open(hit.type == ItemType.hymn ? hymnPath(hit.id) : readingPath(hit.id));
+  }
 
   /// The keyboard's Go: opens the top result for everything typed so far. Waits for
   /// those results, so a quick Go after "41" never opens a result for "4".
