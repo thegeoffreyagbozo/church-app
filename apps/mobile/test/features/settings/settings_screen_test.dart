@@ -79,7 +79,7 @@ void main() {
       );
       expect(find.textContaining('carries no advertising'), findsOneWidget);
       expect(
-        find.textContaining('appear only with permission'),
+        find.textContaining('please sing them from your hymn book'),
         findsOneWidget,
       );
 

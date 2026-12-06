@@ -93,4 +93,39 @@ void main() {
     expect(find.text('Protected by copyright'), findsOneWidget);
     expect(find.byType(HymnPage), findsOneWidget);
   });
+
+  testWidgets('reaching a protected hymn page shows the message, no words', (
+    tester,
+  ) async {
+    await pumpApp(tester, db, location: '/hymn/hymn-99');
+    expect(find.text('A Protected Hymn'), findsOneWidget);
+    expect(find.text('A. Living Writer, 1950-'), findsOneWidget);
+    expect(
+      find.textContaining('Please sing it from your hymn book'),
+      findsOneWidget,
+    );
+    expect(await ContentCatalog(db).recentlyOpened(), isEmpty);
+  });
+
+  testWidgets('a hymn whose music is protected says so in the Music view', (
+    tester,
+  ) async {
+    await db.customStatement(
+      "UPDATE hymns SET music_shown = 0 WHERE id = 'hymn-2'",
+    );
+    await pumpApp(
+      tester,
+      db,
+      location: '/hymn/hymn-2',
+      settings: const ReadingSettings(
+        theme: ReadingTheme.paper,
+        hymnView: HymnViewMode.chorister,
+      ),
+    );
+    expect(
+      find.text('The music for this hymn is under copyright.'),
+      findsOneWidget,
+    );
+    expect(find.text('Music for this hymn is coming.'), findsNothing);
+  });
 }
