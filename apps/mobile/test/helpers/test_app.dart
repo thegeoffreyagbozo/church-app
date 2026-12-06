@@ -26,12 +26,42 @@ String sampleContentJson() => File(
 
 /// An in-memory hymn book holding content_db's public-domain sample. The hymns in
 /// [notationOn] get drawn notation (the Old Hundredth fixture) with [verses] verses.
+///
+/// With [protectedHymn], the book also lists hymn 99, "A Protected Hymn", without its
+/// words or music (still under copyright), and hymn 1 is also sung to its tune.
 Future<ContentDatabase> sampleDatabase({
   Set<String> notationOn = const {'hymn-1'},
   int verses = 4,
+  bool protectedHymn = false,
 }) async {
   final db = ContentDatabase(NativeDatabase.memory());
   final json = jsonDecode(sampleContentJson()) as Map<String, Object?>;
+  if (protectedHymn) {
+    final hymns = json['hymns']! as List<Object?>;
+    hymns.add({
+      'id': 'hymn-99',
+      'hymnal_id': 'section-hymns',
+      'category_id': null,
+      'number': 99,
+      'title': 'A Protected Hymn',
+      'first_line': 'Words held by a living writer',
+      'author': 'A. Living Writer, 1950-',
+      'composer': null,
+      'tune_name': null,
+      'meter': null,
+      'music_key': null,
+      'scripture_ref': null,
+      'chorister_notes': null,
+      'is_public_domain': false,
+      'words_shown': false,
+      'music_shown': false,
+      'sort_order': 99,
+    });
+    final hymn1 = hymns.cast<Map<String, Object?>>().singleWhere(
+      (h) => h['id'] == 'hymn-1',
+    );
+    hymn1['chorister_notes'] = 'Also sung to: Test Tune (99)';
+  }
   final assets = json['hymn_assets']! as List<Object?>;
   for (final id in notationOn) {
     assets.add({

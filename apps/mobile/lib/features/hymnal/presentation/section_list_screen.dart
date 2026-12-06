@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
-import '../../../core/router/app_router.dart';
 import '../../../core/theme/hymnal_theme.dart';
 import '../../../core/widgets/item_row.dart';
 import '../../../core/widgets/page_width.dart';
@@ -13,6 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../data/hymnal_providers.dart';
 import '../domain/contents.dart';
 import 'contents_sheet.dart';
+import 'protected_hymn.dart';
 
 /// All hymns of one section: by number, or in book order with their topic when the
 /// section is unnumbered (spec section 3.2). When the book gives the section contents
@@ -106,11 +106,23 @@ class _SectionListScreenState extends ConsumerState<SectionListScreen> {
                   HymnEntry(:final hymn) => ItemRow(
                     number: hymn.number,
                     title: Text(hymn.title),
-                    subtitle: hymn.firstLine == null
+                    subtitle: !hymn.wordsShown
+                        ? ProtectedSubtitle(firstLine: hymn.firstLine)
+                        : hymn.firstLine == null
                         ? null
                         : Text(hymn.firstLine!),
                     trailingLabel: hymn.number == null ? hymn.topic : null,
-                    onTap: () => context.push(hymnPath(hymn.id)),
+                    onTap: () => openHymn(
+                      context,
+                      id: hymn.id,
+                      wordsShown: hymn.wordsShown,
+                      name: protectedHymnName(
+                        l10n,
+                        section,
+                        hymn.number,
+                        hymn.title,
+                      ),
+                    ),
                   ),
                 },
               ),
