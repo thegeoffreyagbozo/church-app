@@ -140,6 +140,9 @@ void _summarize(Book book, ImportPlan plan, String? out) {
   ];
   stderr.writeln('${book.hymns.length} hymns (${perSection.join(', ')}), '
       '${book.readings.length} readings.');
+  final hymnRows = plan.rowsOf('hymns').toList();
+  String hymnName(Hymn h) =>
+      '${h.section} ${h.number == null ? '' : '${h.number} '}"${h.title}"';
   if (plan.uploads.isNotEmpty) {
     final n = plan.uploads.length;
     stderr.writeln('Notation for $n hymn${n == 1 ? '' : 's'}. Upload before '
@@ -150,18 +153,27 @@ void _summarize(Book book, ImportPlan plan, String? out) {
         'ss:///${u.bucket}/${u.path}',
       );
     }
+    final uploaded = {for (final u in plan.uploads) u.path};
+    final musicHidden = [
+      for (final (i, h) in book.hymns.indexed)
+        if (hymnRows[i].values['music_shown'] == false &&
+            uploaded
+                .contains(notationPath(hymnRows[i].values['id']! as String)))
+          hymnName(h),
+    ];
+    if (musicHidden.isNotEmpty) {
+      stderr.writeln('Music not shown (copyright): ${musicHidden.join('; ')}');
+    }
   }
 
+  final withoutWords = <String>[];
   final unpublished = <String>[];
   final drafts = <String>[];
-  final hymnRows = plan.rowsOf('hymns').toList();
   for (final (i, h) in book.hymns.indexed) {
-    final name =
-        '${h.section} ${h.number == null ? '' : '${h.number} '}"${h.title}"';
     if (h.draft) {
-      drafts.add(name);
-    } else if (hymnRows[i].values['published'] == false) {
-      unpublished.add(name);
+      drafts.add(hymnName(h));
+    } else if (hymnRows[i].values['words_shown'] == false) {
+      withoutWords.add(hymnName(h));
     }
   }
   final readingRows = plan.rowsOf('readings').toList();
@@ -173,6 +185,11 @@ void _summarize(Book book, ImportPlan plan, String? out) {
     } else if (readingRows[i].values['published'] == false) {
       unpublished.add(name);
     }
+  }
+  if (withoutWords.isNotEmpty) {
+    stderr.writeln(
+      'Listed without words (copyright): ${withoutWords.join('; ')}',
+    );
   }
   if (unpublished.isNotEmpty) {
     stderr.writeln(

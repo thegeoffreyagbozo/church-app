@@ -18,10 +18,14 @@ supabase db query --linked -f ~/Documents/<church>/import.sql
 - Nothing is written if any file has an error; each error names the file and line to fix.
 - Running it again after a correction updates the same rows, because ids come from the section
   and number (or the kind and title). Renaming an unnumbered piece creates a new row instead.
-- A hymn is published only when every printed credit is public domain (life + 70 years, as in
-  Ghana) or a `Copyright: public domain` label says so; the summary lists the rest.
-  `--publish-all` overrides this for development only. `Status: draft` items are never
-  published.
+- Every hymn but a `Status: draft` one is listed. Its words are shown only when the words
+  and translator credits are public domain (life + 70 years, as in Ghana) or a
+  `Copyright: public domain` label says so; otherwise the app lists its number, title and
+  first line and sends members to the printed book. Drawn music follows the music and
+  arranger credits the same way. A hymn with no words credit is judged by all its credits.
+  The summary lists the hymns shown without words. Readings are published unless a
+  `Copyright` label protects them. `--publish-all` overrides all this for development
+  only. Drafts are never published.
 - Real church content and the generated SQL stay outside this public repo (ADR 0007).
 
 ## Notation
