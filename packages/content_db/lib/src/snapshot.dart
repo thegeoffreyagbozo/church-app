@@ -14,7 +14,7 @@ const snapshotColumns = {
   'hymns':
       'id,hymnal_id,category_id,number,title,first_line,author,composer,'
       'tune_name,meter,music_key,scripture_ref,chorister_notes,'
-      'is_public_domain,sort_order',
+      'is_public_domain,words_shown,music_shown,sort_order',
   'hymn_sections': 'id,hymn_id,section_type,section_number,position,lyrics',
   'hymn_assets': 'id,hymn_id,kind,storage_bucket,storage_path,sort_order',
   'readings': 'id,kind,number,title,scripture_ref,is_public_domain,sort_order',
@@ -133,6 +133,21 @@ Future<ImportSummary> importSnapshot(
       for (final r in snapshot.sections)
         if (hymnIds.contains(r['hymn_id'])) r,
     ];
+    // The API withholds protected words; a verse here means a rule was lost upstream, and
+    // the hymn book must not ship it.
+    final withheld = {
+      for (final r in hymns)
+        if (r['words_shown'] == false) r['id']: r['title'],
+    };
+    final leaked = {
+      for (final r in sections)
+        if (withheld.containsKey(r['hymn_id'])) withheld[r['hymn_id']],
+    };
+    if (leaked.isNotEmpty) {
+      throw StateError(
+        'The snapshot carries words of hymns under copyright: ${leaked.join(', ')}',
+      );
+    }
     final readingIds = _ids(snapshot.readings);
     final parts = [
       for (final r in snapshot.parts)
@@ -180,6 +195,8 @@ Future<ImportSummary> importSnapshot(
             scriptureRef: Value(_text(r['scripture_ref'])),
             choristerNotes: Value(_text(r['chorister_notes'])),
             isPublicDomain: Value(r['is_public_domain'] as bool? ?? true),
+            wordsShown: Value(r['words_shown'] as bool? ?? true),
+            musicShown: Value(r['music_shown'] as bool? ?? true),
             sortOrder: Value(_int(r['sort_order']) ?? 0),
           ),
       ]);

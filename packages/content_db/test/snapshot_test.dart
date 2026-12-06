@@ -160,4 +160,35 @@ void main() {
     expect(copy.hymns, hasLength(sample.hymns.length));
     expect(copy.church.single['name'], 'Grace Chapel');
   });
+
+  test('a protected hymn keeps its flags and has no words', () async {
+    await importSnapshot(db, sampleWithProtectedHymn());
+    final row = await (db.select(
+      db.hymns,
+    )..where((h) => h.id.equals('hymn-99'))).getSingle();
+    expect(row.wordsShown, isFalse);
+    expect(row.musicShown, isFalse);
+    final free = await (db.select(
+      db.hymns,
+    )..where((h) => h.id.equals('hymn-1'))).getSingle();
+    expect(free.wordsShown, isTrue);
+    expect(free.musicShown, isTrue);
+  });
+
+  test('refuses a snapshot that carries words of a protected hymn', () async {
+    await expectLater(
+      importSnapshot(db, sampleWithProtectedHymn(leakedVerse: true)),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('A Protected Hymn'),
+        ),
+      ),
+    );
+  });
+
+  test('asks the API for the two flags', () {
+    expect(snapshotColumns['hymns'], contains('words_shown,music_shown'));
+  });
 }

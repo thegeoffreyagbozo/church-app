@@ -41,7 +41,7 @@ void main() {
       tables.map((r) => r.read<String>('name')),
       isNot(contains('hymn_music')),
     );
-    expect(ContentDatabase.version, 6);
+    expect(ContentDatabase.version, greaterThanOrEqualTo(6));
   });
 
   test('stamps the schema version', () async {

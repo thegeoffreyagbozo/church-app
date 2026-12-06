@@ -53,6 +53,12 @@ class Hymns extends Table {
   TextColumn get choristerNotes => text().nullable()();
   BoolColumn get isPublicDomain =>
       boolean().withDefault(const Constant(true))();
+
+  /// Whether the verses may be shown; false while the words are under copyright.
+  BoolColumn get wordsShown => boolean().withDefault(const Constant(true))();
+
+  /// Whether drawn notation may be shown; false while the music is under copyright.
+  BoolColumn get musicShown => boolean().withDefault(const Constant(true))();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 
   @override
