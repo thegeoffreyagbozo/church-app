@@ -11,9 +11,11 @@ create policy hymn_sections_read on public.hymn_sections
       select 1 from public.hymns h
       where h.id = hymn_id and h.published and h.words_shown and h.deleted_at is null));
 
+-- Notation carries the verses as lyrics, so it needs the words to be shown as well.
 drop policy hymn_assets_read on public.hymn_assets;
 create policy hymn_assets_read on public.hymn_assets
   for select to anon, authenticated using (
     deleted_at is null and exists (
       select 1 from public.hymns h
-      where h.id = hymn_id and h.published and h.music_shown and h.deleted_at is null));
+      where h.id = hymn_id and h.published and h.words_shown and h.music_shown
+        and h.deleted_at is null));

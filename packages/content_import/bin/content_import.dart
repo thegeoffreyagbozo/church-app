@@ -153,17 +153,20 @@ void _summarize(Book book, ImportPlan plan, String? out) {
         'ss:///${u.bucket}/${u.path}',
       );
     }
-    final uploaded = {for (final u in plan.uploads) u.path};
-    final musicHidden = [
-      for (final (i, h) in book.hymns.indexed)
-        if (hymnRows[i].values['music_shown'] == false &&
-            uploaded
-                .contains(notationPath(hymnRows[i].values['id']! as String)))
-          hymnName(h),
-    ];
-    if (musicHidden.isNotEmpty) {
-      stderr.writeln('Music not shown (copyright): ${musicHidden.join('; ')}');
-    }
+  }
+  // A notation file carries the verses, so protected words hide it as protected music does.
+  final withNotation = {
+    for (final a in plan.rowsOf('hymn_assets')) a.values['hymn_id'],
+  };
+  final musicHidden = [
+    for (final (i, h) in book.hymns.indexed)
+      if (withNotation.contains(hymnRows[i].values['id']) &&
+          !(hymnRows[i].values['words_shown'] == true &&
+              hymnRows[i].values['music_shown'] == true))
+        hymnName(h),
+  ];
+  if (musicHidden.isNotEmpty) {
+    stderr.writeln('Music not shown (copyright): ${musicHidden.join('; ')}');
   }
 
   final withoutWords = <String>[];

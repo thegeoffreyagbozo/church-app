@@ -232,7 +232,11 @@ ImportPlan planImport(
             'sort_order': 0,
           }),
         );
-        uploads.add(Upload(entry.file, 'sheet-music', notationPath(id)));
+        // The bucket is public and the file carries the verses as lyrics: only a hymn
+        // whose words and music are both shown may have its notation uploaded.
+        if ((wordsFree && musicFree) || publishAll) {
+          uploads.add(Upload(entry.file, 'sheet-music', notationPath(id)));
+        }
       }
       cleanups.add(
         Cleanup(

@@ -81,22 +81,32 @@ How firm a foundation, ye saints of the Lord.
 SECTION Hymns
 HYMN 8
 Title: All People
+Words: William Kethe, 1530-1594
+
+1
+All people
+
+HYMN 9
+Title: New Words
+Words: A. Living Writer, 1950-
 
 1
 All people
 ''');
-    File('${dir.path}/008.mxl').writeAsStringSync(
-      '<score-partwise><part id="P1"><measure number="1">'
-      '<attributes><staves>2</staves></attributes>'
-      '<note><voice>1</voice><staff>1</staff><lyric number="1"><text>All</text></lyric></note>'
-      '<note><voice>1</voice><staff>1</staff><lyric number="1"><text>people</text></lyric></note>'
-      '<note><voice>2</voice><staff>1</staff></note>'
-      '<note><voice>5</voice><staff>2</staff></note>'
-      '<note><voice>6</voice><staff>2</staff></note>'
-      '</measure></part></score-partwise>',
-    );
+    for (final name in ['008.mxl', '009.mxl']) {
+      File('${dir.path}/$name').writeAsStringSync(
+        '<score-partwise><part id="P1"><measure number="1">'
+        '<attributes><staves>2</staves></attributes>'
+        '<note><voice>1</voice><staff>1</staff><lyric number="1"><text>All</text></lyric></note>'
+        '<note><voice>1</voice><staff>1</staff><lyric number="1"><text>people</text></lyric></note>'
+        '<note><voice>2</voice><staff>1</staff></note>'
+        '<note><voice>5</voice><staff>2</staff></note>'
+        '<note><voice>6</voice><staff>2</staff></note>'
+        '</measure></part></score-partwise>',
+      );
+    }
     final map = File('${dir.path}/notation.tsv')
-      ..writeAsStringSync('Hymns\t8\t008.mxl\n');
+      ..writeAsStringSync('Hymns\t8\t008.mxl\nHymns\t9\t009.mxl\n');
     final out = File('${dir.path}/import.sql');
 
     final result = await importer([
@@ -114,10 +124,11 @@ All people
     expect(result.stderr, contains('Notation for 1 hymn'));
     expect(result.stderr, contains('${dir.path}/008.mxl'));
     expect(result.stderr, contains('ss:///sheet-music/'));
-    // Hymn 8 prints no credits, so its music is not shown until they are confirmed.
+    // Hymn 9's notation carries protected words: it is neither uploaded nor shown.
+    expect(result.stderr, isNot(contains('009.mxl')));
     expect(
       result.stderr,
-      contains('Music not shown (copyright): Hymns 8 "All People"'),
+      contains('Music not shown (copyright): Hymns 9 "New Words"'),
     );
   });
 
