@@ -188,6 +188,22 @@ void main() {
     );
   });
 
+  test(
+    'refuses notation of a protected hymn, which carries its words',
+    () async {
+      await expectLater(
+        importSnapshot(db, sampleWithProtectedHymn(leakedNotation: true)),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('A Protected Hymn'),
+          ),
+        ),
+      );
+    },
+  );
+
   test('asks the API for the two flags', () {
     expect(snapshotColumns['hymns'], contains('words_shown,music_shown'));
   });

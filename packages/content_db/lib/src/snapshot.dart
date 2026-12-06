@@ -133,19 +133,29 @@ Future<ImportSummary> importSnapshot(
       for (final r in snapshot.sections)
         if (hymnIds.contains(r['hymn_id'])) r,
     ];
-    // The API withholds protected words; a verse here means a rule was lost upstream, and
-    // the hymn book must not ship it.
+    // The API withholds protected words and music; a verse or notation file here (which
+    // carries the verses as lyrics) means a rule was lost upstream, and the hymn book must
+    // not ship it.
     final withheld = {
       for (final r in hymns)
         if (r['words_shown'] == false) r['id']: r['title'],
     };
+    final musicWithheld = {
+      for (final r in hymns)
+        if (r['words_shown'] == false || r['music_shown'] == false)
+          r['id']: r['title'],
+    };
     final leaked = {
       for (final r in sections)
         if (withheld.containsKey(r['hymn_id'])) withheld[r['hymn_id']],
+      for (final r in bundledNotation(snapshot))
+        if (musicWithheld.containsKey(r['hymn_id']))
+          musicWithheld[r['hymn_id']],
     };
     if (leaked.isNotEmpty) {
       throw StateError(
-        'The snapshot carries words of hymns under copyright: ${leaked.join(', ')}',
+        'The snapshot carries words or music of hymns under copyright: '
+        '${leaked.join(', ')}',
       );
     }
     final readingIds = _ids(snapshot.readings);
