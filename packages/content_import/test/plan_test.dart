@@ -10,6 +10,14 @@ ImportPlan plan(String text, {bool publishAll = false}) => planImport(
 Map<String, Object?> row(ImportPlan p, String table, String id) =>
     p.rows.singleWhere((r) => r.table == table && r.values['id'] == id).values;
 
+Map<String, Object?> hymnNumbered(ImportPlan p, int number) => p.rows
+    .singleWhere((r) => r.table == 'hymns' && r.values['number'] == number)
+    .values;
+
+/// Hymn 267 with its Words credit replaced.
+String hymn267Words(String words) =>
+    hymn267.replaceFirst('Words: Thomas Hastings, 1784-1872', 'Words: $words');
+
 // Ids below were computed independently with Python's uuid.uuid5 and the importer's
 // namespace, from keys like "hymn/en/Hymns/267".
 const hymnsId = '91be5deb-0b63-57a8-ae89-73daa5a168d3';
@@ -105,16 +113,83 @@ void main() {
       expect(p.rowsOf('hymn_sections'), hasLength(2));
     });
 
-    test('a protected hymn stays unpublished unless publishAll is set', () {
-      expect(
-        row(plan(hymn267), 'hymns', hymn267Id)['is_public_domain'],
-        isFalse,
-      );
-      expect(row(plan(hymn267), 'hymns', hymn267Id)['published'], isFalse);
-      expect(
-        row(plan(hymn267, publishAll: true), 'hymns', hymn267Id)['published'],
-        isTrue,
-      );
+    test('a protected hymn is listed, but its words and music are not shown',
+        () {
+      final h = row(
+          plan(hymn267Words('Fanny J. Crosby, 1920-1990')), 'hymns', hymn267Id);
+      expect(h['published'], isTrue);
+      expect(h['words_shown'], isFalse);
+      expect(h['is_public_domain'], isFalse);
+      expect(h['music_shown'], isFalse);
+    });
+
+    test('words credited without dates are not shown', () {
+      final h = row(plan(hymn267Words('Source unknown')), 'hymns', hymn267Id);
+      expect(h['published'], isTrue);
+      expect(h['words_shown'], isFalse);
+    });
+
+    test('old words with a modern tune show the words but not the music', () {
+      final h = row(plan(hymn267), 'hymns', hymn267Id);
+      expect(h['published'], isTrue);
+      expect(h['words_shown'], isTrue);
+      expect(h['is_public_domain'], isTrue);
+      expect(h['music_shown'], isFalse);
+    });
+
+    test('modern words with an old tune hide the words but show the music', () {
+      const text = '''
+SECTION Hymns
+HYMN 9
+Title: New Words
+Words: A. Living Writer, 1950-
+Music: Lowell Mason, 1792-1872
+
+1
+New words to an old tune.
+''';
+      final h = hymnNumbered(plan(text), 9);
+      expect(h['words_shown'], isFalse);
+      expect(h['music_shown'], isTrue);
+    });
+
+    test('with no words credit, the words are judged by all the credits', () {
+      const oldTune = '''
+SECTION Hymns
+HYMN 42
+Title: All Hail the Power
+Music: Oliver Holden, 1765-1844
+
+1
+All hail the power of Jesus' name!
+''';
+      final h = hymnNumbered(plan(oldTune), 42);
+      expect(h['words_shown'], isTrue);
+      expect(h['music_shown'], isTrue);
+      final modernTune = oldTune.replaceFirst(
+          'Oliver Holden, 1765-1844', 'John W. Peterson, 1921-');
+      final m = hymnNumbered(plan(modernTune), 42);
+      expect(m['words_shown'], isFalse);
+      expect(m['music_shown'], isFalse);
+    });
+
+    test('a public domain label frees words and music', () {
+      final labelled = hymn267.replaceFirst(
+          'Title: All Things Work Out for Good',
+          'Title: All Things Work Out for Good\nCopyright: public domain');
+      final h = row(plan(labelled), 'hymns', hymn267Id);
+      expect(h['words_shown'], isTrue);
+      expect(h['music_shown'], isTrue);
+    });
+
+    test('publishAll shows protected words and music', () {
+      final h = row(
+          plan(hymn267Words('Fanny J. Crosby, 1920-1990'), publishAll: true),
+          'hymns',
+          hymn267Id);
+      expect(h['words_shown'], isTrue);
+      expect(h['music_shown'], isTrue);
+      expect(h['is_public_domain'], isFalse);
     });
 
     test('a public-domain hymn is published, but a draft never is', () {
@@ -122,6 +197,8 @@ void main() {
       expect(d['number'], isNull);
       expect(d['is_public_domain'], isTrue);
       expect(d['published'], isTrue);
+      expect(d['words_shown'], isTrue);
+      expect(d['music_shown'], isTrue);
       final draft = doxology.replaceFirst('Words:', 'Status: draft\nWords:');
       expect(
         row(plan(draft, publishAll: true), 'hymns', doxologyId)['published'],
