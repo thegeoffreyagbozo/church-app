@@ -201,4 +201,45 @@ void main() {
       expect(await catalog.notation('hymn-41'), isNull);
     },
   );
+
+  group('protected hymns', () {
+    late ContentDatabase pdb;
+    setUp(() async {
+      pdb = ContentDatabase(NativeDatabase.memory());
+      await importSnapshot(pdb, sampleWithProtectedHymn());
+      await rebuildSearchIndex(pdb);
+    });
+    tearDown(() => pdb.close());
+
+    test('are listed in their section, marked without words', () async {
+      final hymns = await ContentCatalog(pdb).hymnsIn('section-hymns');
+      final p = hymns.singleWhere((h) => h.id == 'hymn-99');
+      expect(p.number, 99);
+      expect(p.firstLine, 'These words are still under copyright');
+      expect(p.wordsShown, isFalse);
+      expect(hymns.singleWhere((h) => h.id == 'hymn-1').wordsShown, isTrue);
+    });
+
+    test('have a detail with no texts and both flags off', () async {
+      final h = (await ContentCatalog(pdb).hymn('hymn-99'))!;
+      expect(h.wordsShown, isFalse);
+      expect(h.musicShown, isFalse);
+      expect(h.texts, isEmpty);
+      final free = (await ContentCatalog(pdb).hymn('hymn-1'))!;
+      expect(free.wordsShown, isTrue);
+      expect(free.musicShown, isTrue);
+    });
+
+    test('an also-sung-to link says when that hymn is protected', () async {
+      await pdb.customStatement(
+        "UPDATE hymns SET chorister_notes = 'Also sung to: Test Tune (99), "
+        "Rock (1)' WHERE id = 'hymn-41'",
+      );
+      final links = (await ContentCatalog(pdb).hymn('hymn-41'))!.alsoSungTo;
+      expect(links.map((l) => (l.hymnId, l.wordsShown)), [
+        ('hymn-99', false),
+        ('hymn-1', true),
+      ]);
+    });
+  });
 }
