@@ -305,10 +305,7 @@ class _RecentList extends ConsumerWidget {
         const SizedBox(height: 4),
         // Only once the list has loaded, so it never flashes up before someone's list.
         if (recent.hasValue && items.isEmpty)
-          Center(
-            heightFactor: 1.5,
-            child: _NothingOpened(onFindHymn: onFindHymn),
-          ),
+          Center(child: _NothingOpened(onFindHymn: onFindHymn)),
         for (final item in items)
           ItemRow(
             number: item.number,
